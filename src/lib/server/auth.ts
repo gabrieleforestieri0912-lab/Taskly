@@ -152,7 +152,10 @@ function getJwksCache(): CachedJwks | null {
         jwksInFlight = null;
       });
   }
-  return null;
+  // Scaduta ma presente: chiavi vecchie finché arriva il refresh (prima ogni
+  // ora una richiesta per istanza prendeva 401). Kid ruotato → verifyWithJwks
+  // azzera la cache e forza il refetch.
+  return cached ?? null;
 }
 
 /**
@@ -163,7 +166,9 @@ function getJwksCache(): CachedJwks | null {
  */
 export async function ensureJwksReady(): Promise<void> {
   try {
-    await getJwksCache();
+    // getJwksCache() avvia il fetch ma ritorna null a cache vuota: bisogna
+    // attendere la promise in volo, altrimenti il warmup non blocca nulla.
+    if (!getJwksCache() && jwksInFlight) await jwksInFlight;
   } catch (e) {
     console.warn(
       "[auth] JWKS warmup fallito (la verifica farà lazy-fetch):",

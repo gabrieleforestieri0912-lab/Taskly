@@ -124,7 +124,7 @@ export default function Navbar({
         },
       ],
     },
-    { name: t("land.navContact"), href: "#faq", key: "contact" },
+    { name: t("land.navContact"), href: "/support", key: "contact" },
   ];
 
   const navLinks = [

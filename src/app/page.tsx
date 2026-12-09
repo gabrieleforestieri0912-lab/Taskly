@@ -7,7 +7,6 @@ import DashboardShowcase from "../components/DashboardShowcase";
 import ValueProposition from "../components/ValueProposition";
 import GettingStarted from "../components/GettingStarted";
 import ProblemSolution from "../components/ProblemSolution";
-import ProductDemo from "../components/ProductDemo";
 import SocialProof from "../components/SocialProof";
 import UseCases from "../components/UseCases";
 import Comparison from "../components/Comparison";
@@ -63,12 +62,6 @@ export default function Home() {
       <ScrollReveal>
         <section id="getting-started" className="landing-section">
           <GettingStarted />
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <section id="demo" className="landing-section">
-          <ProductDemo />
         </section>
       </ScrollReveal>
 

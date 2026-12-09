@@ -15,7 +15,7 @@
 - ZERO dati d'uso inventati (nÃ© "5h risparmiate", nÃ© numeri utenti, nÃ© loghi finti):
   i contenuti devono essere descrittivi/qualitativi o tracciabili pubblicamente.
 - `land.cmpHeaderTaskly` Ã¨ una chiave di BRANDING ("Taskly", usata da
-  Navbar/Footer/Sidebar/WelcomeDashboard/DemoDashboard/landing-Footer): NON Ã¨
+  Navbar/Footer/Sidebar): NON Ã¨
   una chiave della tabella di confronto, non eliminare mai.
 - Sezione `#comparison` (`src/components/Comparison.tsx`, chiavi i18n
   `land.cx*`): tre card Notion/ClickUp/Trello (punto di forza dichiarato +
@@ -146,6 +146,17 @@
     le righe indentate (`block.indent` persistito nei dati pagina).
     Indicatore orizzontale prima/dopo (dropLine) grigio semitrasparente
     (`bg-gray-400/60`), non piu accent viola.
+7.  **Audit 2026-12** (`docs/audit/index.html`): report completo
+    (funziona / non va / manca / marketing). Corretti: 404 API catch-all
+    vuoto dalla 2a richiesta, warmup JWKS che non attendeva + 401 a TTL
+    scaduto (ora stale-while-revalidate), limiter Upstash mai attivo,
+    claim landing falsi ("tempo reale", "demo gratuita", "recensioni",
+    video demo segnaposto, Starter "3 pagine"), sitemap con pagine private.
+    Rimosso codice morto: `components/landing/*`, `app/(marketing)`,
+    `content/landing.ts`, ProductDemo, CoachTour, NotificationBell e altri.
+    APERTI (decisione utente): voci pricing non implementate (SSO, SLA,
+    backup, export PDF, push...), maxMembers mai applicato, AI ospite con
+    quota in-memory, /api/analytics aperto, support form senza Resend.
 ## Convenzioni di lavoro
 - **Salvare sempre su GitHub**: a fine lavoro e a ogni checkpoint, committare e fare
   push su GitHub senza aspettare richiesta dell'utente. Regola da ricordare in
@@ -184,7 +195,7 @@
   (7 colori, applicato subito o alla scelta), ~250 emoji in 8 sezioni
   (fromCodePoint, mai surrogate a mano).
 - 429 AI = limiter globale /api (non crediti reali): messaggio "Crediti AI
-  esauriti" con Retry-After; NotificationBell ogni 60s + stop a tab nascosta;
+  esauriti" con Retry-After; NotificationBell rimosso (non era montato, audit 2026-12);
   budget 600 req/15min per IP.
 
 <!-- BEGIN:nextjs-agent-rules -->

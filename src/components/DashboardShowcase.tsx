@@ -604,7 +604,7 @@ export default function DashboardShowcase() {
   ];
 
   return (
-    <section className="landing-section relative overflow-hidden px-4 py-20 sm:px-6 sm:py-28">
+    <section id="demo" className="landing-section relative overflow-hidden px-4 py-20 sm:px-6 sm:py-28">
       <div className="relative mx-auto max-w-6xl">
         {/* Section header */}
         <div className="mx-auto max-w-3xl text-center">
@@ -739,15 +739,6 @@ export default function DashboardShowcase() {
               {t("land.showcaseCtaPrimary")}
               <ArrowUpRight size={17} />
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="landing-btn-secondary"
-            >
-              {t("land.showcaseCtaSecondary")}
-            </button>
           </div>
         </div>
       </div>

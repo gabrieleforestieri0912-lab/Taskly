@@ -23,4 +23,4 @@ export const SITE_URL = resolveSiteUrl();
 export const APP_URL = SITE_URL;
 
 export const SITE_DESCRIPTION =
-  "Task, note, calendario e obiettivi in un unico workspace intelligente. Pianifica con chiarezza, collabora in tempo reale e lascia che l'AI ti aiuti ogni giorno.";
+  "Task, note, calendario e obiettivi in un unico workspace intelligente. Pianifica con chiarezza, condividi i workspace con il team e lascia che l'AI ti aiuti ogni giorno.";

@@ -68,11 +68,15 @@ async function checkUpstash(key: string): Promise<NextResponse | null> {
       },
       body: JSON.stringify([
         ["INCR", redisKey],
-        ["EXPIRE", redisKey, windowSec],
+        // NX: la scadenza si fissa solo al primo hit, così la finestra si
+        // resetta davvero (senza NX ogni richiesta la riallungava).
+        ["EXPIRE", redisKey, windowSec, "NX"],
       ]),
     });
     if (!res.ok) return null; // fail open when the limiter is unreachable
-    const [count] = (await res.json()) as number[];
+    // Upstash pipeline risponde [{ result }, ...], non numeri nudi.
+    const [first] = (await res.json()) as Array<{ result?: unknown }>;
+    const count = first?.result;
     if (typeof count === "number" && count > MAX_REQUESTS) {
       return limitedResponse();
     }

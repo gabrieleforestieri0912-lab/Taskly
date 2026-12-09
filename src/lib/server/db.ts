@@ -1697,7 +1697,8 @@ async function insertAnalytics(events: any[]) {
       name: e.name,
       payload: e.payload || null,
       url: e.url || null,
-      ts: e.ts ? new Date(e.ts).toISOString() : new Date().toISOString(),
+      // ts non valido → ora del server (prima: RangeError → 500).
+      ts: (e.ts && !Number.isNaN(new Date(e.ts).getTime()) ? new Date(e.ts) : new Date()).toISOString(),
     }));
   if (rows.length === 0) return { ok: true, received: 0 };
   const { data, error } = await supabase.from("analytics").insert(rows);

@@ -11,7 +11,7 @@ let lastEmit: Record<string, number> = {};
 
 /**
  * Records a real activity/notification event on the server.
- * The NotificationBell polls /activity/recent, so tracked events surface there.
+ * Tracked events are served by /api/activity/recent.
  * Silently no-ops for guests (no token) so it is safe anywhere.
  */
 export function track(a: TrackPayload): void {

@@ -84,11 +84,8 @@ const organizationJsonLd = {
   name: SITE_NAME,
   url: SITE_URL,
   logo: `${SITE_URL}/taskly.png`,
-  sameAs: [
-    "https://github.com/gabrieleforestieri0912-lab/Taskly",
-    "https://twitter.com",
-    "https://linkedin.com",
-  ],
+  // Solo profili reali: aggiungere qui X/LinkedIn quando esisteranno.
+  sameAs: ["https://github.com/gabrieleforestieri0912-lab/Taskly"],
 };
 
 const websiteJsonLd = {

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskly: audit di prodotto, codice e marketing (dicembre 2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F1F3EE;
+    --sheet: #FFFFFF;
+    --ink: #1E2840;
+    --ink-soft: #4A5570;
+    --rule: #D5DAD0;
+    --red: #B23A2C;
+    --amber: #B87C0C;
+    --green: #2C7A4C;
+    --violet: #6B3DF0;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "Instrument Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--body); }
+  a { color: inherit; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; border-radius: 4px; }
+  code { font: 0.86em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: #E6E9E2; padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+  nav.toc { position: sticky; top: 0; align-self: start; height: 100vh; padding: 40px 28px; border-right: 1px solid var(--rule); }
+  nav.toc .brand { font: 800 22px/1 var(--display); letter-spacing: -0.02em; margin: 0 0 6px; }
+  nav.toc .when { color: var(--ink-soft); font-size: 14px; margin: 0 0 32px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc li a { display: block; padding: 7px 0; text-decoration: none; color: var(--ink-soft); font-size: 15px; border-bottom: 1px solid transparent; }
+  nav.toc li a:hover { color: var(--ink); }
+  nav.toc .legend { margin-top: 36px; font-size: 13px; color: var(--ink-soft); line-height: 1.9; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: 0; }
+
+  main { padding: 56px 56px 120px; min-width: 0; }
+  section { max-width: 72ch; margin: 0 0 88px; }
+  h1 { font: 800 clamp(38px, 5.4vw, 64px)/1.02 var(--display); letter-spacing: -0.035em; margin: 0 0 24px; max-width: 16ch; }
+  h2 { font: 700 34px/1.1 var(--display); letter-spacing: -0.025em; margin: 0 0 18px; }
+  h3 { font: 700 21px/1.25 var(--display); letter-spacing: -0.01em; margin: 0 0 6px; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--ink); }
+  .muted { color: var(--ink-soft); }
+
+  /* La striscia di triage: una tacca per problema. */
+  .triage { margin: 40px 0 12px; max-width: none; }
+  .strip { display: flex; gap: 5px; align-items: stretch; height: 92px; }
+  .strip a { flex: 1 1 0; min-width: 8px; border-radius: 3px; border: 3px solid currentColor; position: relative; }
+  .strip a.fixed { background: currentColor; }
+  .strip a.b { color: var(--red); }
+  .strip a.i { color: var(--amber); }
+  .strip a.m { color: var(--green); flex-basis: 0; }
+  .strip a.fixed::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 4px; border-radius: 2px; background: var(--violet); }
+  .strip a:hover, .strip a:focus-visible { transform: translateY(-4px); }
+  .strip a { transition: transform .15s ease; }
+  .strip-caption { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 26px; font-size: 14px; color: var(--ink-soft); }
+  .strip-caption b { color: var(--ink); }
+
+  .verdict { background: var(--sheet); border-left: 6px solid var(--ink); padding: 22px 26px; border-radius: 0 10px 10px 0; }
+  .verdict p:last-child { margin: 0; }
+
+  ul.plain { padding-left: 1.1em; margin: 0 0 14px; }
+  ul.plain li { margin: 0 0 8px; }
+  ul.plain li::marker { color: var(--green); }
+
+  /* Elenco problemi: righe, non card. */
+  .filters { display: flex; gap: 8px; margin: 0 0 22px; flex-wrap: wrap; }
+  .filters button { font: 700 14px var(--body); color: var(--ink); background: transparent; border: 2px solid var(--ink); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+  .finding { display: grid; grid-template-columns: 6px 1fr; gap: 0 20px; padding: 20px 0; border-top: 1px solid var(--rule); }
+  .finding:last-child { border-bottom: 1px solid var(--rule); }
+  .finding .bar { border-radius: 3px; }
+  .finding.b .bar { background: var(--red); }
+  .finding.i .bar { background: var(--amber); }
+  .finding.m .bar { background: var(--green); }
+  .finding .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; font-size: 13px; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 700; }
+  .tag.sev-b { background: #F6DEDA; color: var(--red); }
+  .tag.sev-i { background: #F5E8C8; color: #7A5206; }
+  .tag.sev-m { background: #D8ECDF; color: var(--green); }
+  .tag.st-fixed { background: var(--violet); color: #fff; }
+  .tag.st-open { border: 1.5px solid var(--ink-soft); color: var(--ink-soft); padding: 1px 8px; }
+  .finding p { margin: 0 0 6px; }
+  .finding .fix { color: var(--ink-soft); }
+  .finding .fix strong { color: var(--ink); }
+  .finding[hidden] { display: none; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0 18px; }
+  th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font: 700 14px var(--display); color: var(--ink-soft); }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 26px 58px; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: var(--sheet); font: 800 18px/38px var(--display); text-align: center; }
+  ol.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 18px; top: 42px; bottom: 6px; width: 2px; background: var(--rule); }
+  ol.steps h3 { margin-bottom: 4px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .note { font-size: 15px; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 14px; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 28px 22px; }
+    nav.toc ol { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+    nav.toc .legend { display: none; }
+    main { padding: 36px 22px 80px; }
+    .strip { height: 64px; gap: 3px; }
+    .two { grid-template-columns: 1fr; }
+    h2 { font-size: 28px; }
+  }
+  @media print { nav.toc { display: none; } .layout { display: block; } .filters { display: none; } .finding[hidden] { display: grid; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="Indice">
+    <p class="brand">Taskly</p>
+    <p class="when">Audit del 9 dicembre 2026, su <code>main</code> @ 3b7269e</p>
+    <ol>
+      <li><a href="#verdetto">Verdetto</a></li>
+      <li><a href="#funziona">Cosa funziona</a></li>
+      <li><a href="#problemi">Cosa non va</a></li>
+      <li><a href="#manca">Cosa manca</a></li>
+      <li><a href="#marketing">Marketing</a></li>
+      <li><a href="#ordine">Ordine di lavoro</a></li>
+      <li><a href="#metodo">Come è stato fatto</a></li>
+    </ol>
+    <div class="legend" aria-hidden="true">
+      <div><span class="sw" style="background:var(--red)"></span>Bloccante</div>
+      <div><span class="sw" style="background:var(--amber)"></span>Importante</div>
+      <div><span class="sw" style="background:var(--green)"></span>Minore</div>
+      <div><span class="sw" style="background:var(--violet)"></span>Corretto in questo commit</div>
+    </div>
+  </nav>
+
+  <main>
+    <section id="verdetto" aria-labelledby="t-verdetto">
+      <h1 id="t-verdetto">Il prodotto c'è. La vetrina prometteva più di quanto consegna.</h1>
+      <p class="lede">Taskly è un'app vera e profonda: editor a blocchi con task, obiettivi e calendario dentro la pagina, AI che modifica le pagine, template, cestino, inbox, documentazione, app desktop. Il codice compila, la build passa e le API controllano chi sei. Il punto debole è il confine tra prodotto e marketing: la landing e il listino promettevano funzioni che non esistono.</p>
+
+      <div class="triage" role="group" aria-label="Striscia di triage: una tacca per ogni problema trovato">
+        <div class="strip" id="strip"></div>
+        <div class="strip-caption" id="strip-caption"></div>
+      </div>
+
+      <div class="verdict">
+        <p><strong>In breve.</strong> Ho corretto in questo commit i bug server trovati (404 API vuoti, 401 intermittenti, rate limit Upstash, analytics) e tutti i testi falsi della landing che si potevano sistemare senza decisioni di business, e ho rimosso circa 2.600 righe di codice morto. Restano aperte decisioni che spettano a te: cosa vendere davvero nei piani a pagamento, se l'AI deve funzionare senza login, e il dominio. Prima di spendere tempo nel marketing, chiudi i punti bloccanti: portare traffico su promesse non mantenute brucia i primi utenti.</p>
+      </div>
+    </section>
+
+    <section id="funziona" aria-labelledby="t-funziona">
+      <h2 id="t-funziona">Cosa funziona</h2>
+      <div class="two">
+        <div>
+          <h3>Codice e infrastruttura</h3>
+          <ul class="plain">
+            <li><code>tsc --noEmit</code> senza errori e <code>next build</code> riuscito: pagine statiche, 36 pagine di documentazione generate in SSG.</li>
+            <li>Ogni route API verifica il token con <code>getAuthUser</code>; il layer dati filtra per <code>user_id</code> o per ruolo nel workspace. Sul campione controllato (task, template, notifiche, meeting, documenti) nessun accesso a dati altrui.</li>
+            <li>RLS attiva su tutte le 18 tabelle in <code>supabase/schema.sql</code>.</li>
+            <li>Webhook Stripe con verifica della firma; form di supporto con escape dell'HTML.</li>
+            <li>Nessun segreto nel repository: l'unica chiave presente è la anon key Supabase dell'app mobile, pubblica per design.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Prodotto e landing</h3>
+          <ul class="plain">
+            <li>Architettura pagine coerente: testo libero più componenti incorporati, template convertiti in pagine modificabili.</li>
+            <li>AI con azioni reali sulle pagine (crea, sposta, cestina, ripristina) e quota giornaliera per lo Starter.</li>
+            <li>Landing senza overflow a 390px, un solo <code>h1</code>, tutte le immagini con <code>alt</code>, circa 197 KB di JavaScript e caricamento sotto 1,1 s in locale.</li>
+            <li>La sezione di confronto con Notion, ClickUp e Trello è onesta e documentata: è il contenuto più forte della pagina.</li>
+            <li>Italiano e inglese completi nelle aree app e landing; verifica di Google Search Console già presente.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="problemi" aria-labelledby="t-problemi">
+      <h2 id="t-problemi">Cosa non va</h2>
+      <p class="muted">Ordinati per gravità. Quelli marcati come corretti sono già in questo commit; gli altri richiedono una tua decisione o lavoro più ampio.</p>
+      <div class="filters" role="group" aria-label="Filtra i problemi">
+        <button type="button" data-filter="all" aria-pressed="true">Tutti</button>
+        <button type="button" data-filter="open" aria-pressed="false">Da fare</button>
+        <button type="button" data-filter="fixed" aria-pressed="false">Corretti</button>
+      </div>
+
+      <div id="findings">
+        <article class="finding b" data-status="open" id="f-pricing">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-b">Bloccante</span><span class="tag st-open">Da fare</span></div>
+            <h3>Il listino vende funzioni che non esistono</h3>
+            <p>Pro promette notifiche push intelligenti, export PDF, backup automatici giornalieri e supporto 24/7. Business promette report di produttività e un account manager. Enterprise promette SSO/SAML, SLA al 99,9%, audit log e API complete. Nel codice nessuna di queste c'è. Con Stripe attivo è una promessa contrattuale verso chi paga, e in Italia rischia di essere una pratica commerciale scorretta.</p>
+            <p class="fix"><strong>Cosa fare:</strong> lascia nel listino solo ciò che esiste (AI illimitata, workspace condivisi, export CSV, integrazioni Google/Slack) e sposta il resto in una riga "in arrivo" senza data. Testi in <code>src/lib/i18n-areas/landing.ts</code> (chiavi <code>land.pr*</code>).</p>
+          </div>
+        </article>
+
+        <article class="finding b" data-status="fixed" id="f-claims">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-b">Bloccante</span><span class="tag st-fixed">Corretto</span></div>
+            <h3>Landing con promesse false e un video segnaposto visibile</h3>
+            <p>Hero, badge, showcase, piano Business e app mobile dicevano "collaborazione in tempo reale", ma il realtime è stato rimosso (solo polling). Il bottone "Prenota una demo gratuita" scorreva solo alla sezione successiva. Il menu "Recensioni → Cosa dicono i nostri utenti" portava a una sezione senza recensioni. Il badge "Più scelto" non aveva utenti dietro. La sezione video mostrava ai visitatori la scritta "Metti il tuo file in /public/demo.mp4" e generava due 404. Lo Starter diceva "Fino a 3 pagine" mentre il codice le rende illimitate.</p>
+            <p class="fix"><strong>Fatto:</strong> testi riscritti con sole funzioni reali (IT ed EN), sezione video tolta e ancora <code>#demo</code> spostata sulla demo interattiva, "Consigliato" al posto di "Più scelto", "Contattaci" ora apre <code>/support</code>. Corretto anche lo spazio mancante in "per il tuo focus".</p>
+          </div>
+        </article>
+
+        <article class="finding i" data-status="open" id="f-plans">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
+            <h3>I piani a pagamento non hanno limiti applicati, tranne l'AI</h3>
+            <p><code>maxMembers</code> è definito in <code>src/lib/plans.ts</code> ma non viene mai letto: uno Starter può invitare membri senza limite. Le pagine sono illimitate per tutti. L'unica differenza reale tra gratis e Pro è la quota di 5 messaggi AI al giorno. Il listino dice anche "Fino a 10 membri" per Business mentre il codice ne prevede 20.</p>
+            <p class="fix"><strong>Cosa fare:</strong> decidi la leva di upgrade (consiglio: AI illimitata e membri oltre 1 nei workspace condivisi), applica <code>maxMembers</code> nella route degli inviti <code>src/app/api/workspaces/[id]/members</code> e allinea il numero tra listino e codice.</p>
+          </div>
+        </article>
+
+        <article class="finding i" data-status="open" id="f-ai-guest">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
+            <h3>L'AI risponde anche senza login, con un limite che su Vercel non regge</h3>
+            <p><code>/api/ai/chat</code> accetta ospiti e conta i loro messaggi in una mappa in memoria per IP (<code>src/lib/server/aiQuota.ts</code>). Su Vercel ogni istanza ha la sua mappa e le istanze nuove partono da zero: chi insiste può generare costi sul provider AI ben oltre 5 messaggi al giorno.</p>
+            <p class="fix"><strong>Cosa fare:</strong> richiedi il login per la chat AI (la via più semplice) oppure configura Upstash e sposta lì anche questo contatore.</p>
+          </div>
+        </article>
+
+        <article class="finding i" data-status="open" id="f-analytics">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
+            <h3>L'endpoint analytics è aperto e accetta 1.000 eventi per richiesta</h3>
+            <p><code>/api/analytics/events</code> non richiede autenticazione, accetta payload arbitrari e scrive fino a 1.000 righe per chiamata nella tabella <code>analytics</code>. Chiunque può riempirla. In più registra solo la prima pagina caricata: la navigazione interna non viene contata.</p>
+            <p class="fix"><strong>Cosa fare:</strong> limita a circa 20 eventi e a una dimensione massima del payload, oppure sostituiscilo con Vercel Web Analytics e tieni l'endpoint solo per gli errori.</p>
+          </div>
+        </article>
+
+        <article class="finding i" data-status="open" id="f-support">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
+            <h3>Il form di supporto non può inviare email</h3>
+            <p>Secondo la memoria del progetto, <code>RESEND_API_KEY</code> e <code>SUPPORT_EMAIL</code> sono vuote su Vercel: <code>/api/support</code> risponde sempre 500. Il mittente <code>noreply@taskly.app</code> richiede inoltre un dominio verificato su Resend. Il tuo indirizzo personale è scritto nel codice come destinatario di riserva.</p>
+            <p class="fix"><strong>Cosa fare:</strong> con un dominio tuo, verificalo su Resend, imposta le due variabili e togli l'indirizzo personale da <code>src/app/api/support/route.ts</code>.</p>
+          </div>
+        </article>
+
+        <article class="finding i" data-status="fixed" id="f-jwks">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-fixed">Corretto</span></div>
+            <h3>401 intermittenti dopo l'avvio e una volta l'ora</h3>
+            <p><code>ensureJwksReady</code> attendeva <code>null</code> invece del download delle chiavi: il warmup all'avvio non bloccava nulla e le prime richieste di un'istanza fresca fallivano con 401, cioè il banner "Salvataggio non riuscito". In più, scaduto il TTL di un'ora, la cache veniva scartata e la richiesta successiva falliva.</p>
+            <p class="fix"><strong>Fatto:</strong> il warmup ora attende davvero il fetch e a TTL scaduto si usano le chiavi precedenti mentre arrivano le nuove (<code>src/lib/server/auth.ts</code>). Verificato con chiavi ES256 generate al momento: avvio a freddo, TTL scaduto e firma alterata.</p>
+          </div>
+        </article>
+
+        <article class="finding i" data-status="fixed" id="f-404">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-fixed">Corretto</span></div>
+            <h3>Le API inesistenti rispondevano con corpo vuoto dalla seconda richiesta</h3>
+            <p>Il catch-all <code>src/app/api/[...slug]/route.ts</code> riusava la stessa risposta per tutte le richieste. Il corpo di una risposta si legge una volta sola, quindi dopo la prima il client riceveva un 404 vuoto e non leggibile come JSON. Riprodotto sul server di produzione locale.</p>
+            <p class="fix"><strong>Fatto:</strong> ora la risposta viene creata a ogni richiesta.</p>
+          </div>
+        </article>
+
+        <article class="finding i" data-status="fixed" id="f-ratelimit">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-fixed">Corretto</span></div>
+            <h3>Con Upstash configurato il rate limit non bloccava mai</h3>
+            <p>La pipeline REST di Upstash restituisce <code>[{"result": n}]</code>, ma il codice si aspettava un numero: il controllo non scattava mai. In più <code>EXPIRE</code> a ogni richiesta allungava la finestra all'infinito.</p>
+            <p class="fix"><strong>Fatto:</strong> lettura di <code>result</code> ed <code>EXPIRE … NX</code> in <code>src/lib/server/rateLimit.ts</code>. Senza Upstash il limite resta in memoria per istanza, quindi su Vercel è approssimativo.</p>
+          </div>
+        </article>
+
+        <article class="finding i" data-status="open" id="f-privacy">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
+            <h3>La privacy policy non nomina i fornitori che ricevono dati</h3>
+            <p><code>src/app/privacy/page.tsx</code> non cita Supabase, Stripe, Resend né il provider AI xKiro, che riceve il contenuto delle pagine a ogni messaggio. Per il GDPR vanno elencati i responsabili del trattamento e dove si trovano.</p>
+            <p class="fix"><strong>Cosa fare:</strong> aggiungi una sezione sui fornitori, con finalità e paese di ciascuno.</p>
+          </div>
+        </article>
+
+        <article class="finding m" data-status="open" id="f-lint">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-open">Da fare</span></div>
+            <h3>Sei errori ESLint delle regole del React Compiler</h3>
+            <p>Lettura di ref durante il render in <code>src/components/Sidebar.tsx:530</code>, <code>setState</code> sincrono negli effect in <code>src/components/MyTasksView.tsx:96</code> e <code>src/hooks/useOnboarding.ts:153</code>. Con il React Compiler attivo questi componenti possono mostrare dati vecchi o non essere ottimizzati.</p>
+            <p class="fix"><strong>Cosa fare:</strong> correggerli uno alla volta con una verifica Playwright della sidebar: è la parte dove in passato c'è stato un crash.</p>
+          </div>
+        </article>
+
+        <article class="finding m" data-status="open" id="f-size">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-open">Da fare</span></div>
+            <h3>File enormi e nessun test automatico</h3>
+            <p><code>src/app/dashboard/page.tsx</code> ha 2.980 righe, <code>NotesView.tsx</code> 2.179, <code>db.ts</code> 1.791, <code>Sidebar.tsx</code> 1.691. Nel repository non c'è un solo test e l'unica GitHub Action costruisce l'installer desktop (con Node 20, ormai deprecato).</p>
+            <p class="fix"><strong>Cosa fare:</strong> una Action che su ogni push esegua <code>tsc</code>, <code>eslint</code> e <code>next build</code>, più un test Playwright del percorso registrazione → prima pagina → task. Dividi i file grandi solo quando li tocchi.</p>
+          </div>
+        </article>
+
+        <article class="finding m" data-status="open" id="f-landing-length">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-open">Da fare</span></div>
+            <h3>Landing troppo lunga e senza immagine di condivisione</h3>
+            <p>13 sezioni: 14 schermate su desktop, 24 su mobile. Molte ripetono lo stesso messaggio ("tutto in un posto"). Manca l'immagine Open Graph, quindi i link condivisi su WhatsApp, LinkedIn e X appaiono senza anteprima. Lo schema FAQ è inserito in ogni pagina invece che solo nella home.</p>
+            <p class="fix"><strong>Cosa fare:</strong> tieni hero, demo interattiva, confronto, prezzi, FAQ e CTA finale; aggiungi <code>src/app/opengraph-image.png</code>.</p>
+          </div>
+        </article>
+
+        <article class="finding m" data-status="fixed" id="f-seo">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-fixed">Corretto</span></div>
+            <h3>Sitemap con pagine private e profili social segnaposto</h3>
+            <p>La sitemap proponeva a Google <code>/dashboard</code>, <code>/settings</code>, <code>/meetings</code> e altre pagine dietro login. Il JSON-LD dichiarava come profili ufficiali <code>https://twitter.com</code> e <code>https://linkedin.com</code> generici.</p>
+            <p class="fix"><strong>Fatto:</strong> sitemap con sole pagine pubbliche (aggiunta <code>/download</code>), <code>sameAs</code> ridotto al profilo GitHub reale.</p>
+          </div>
+        </article>
+
+        <article class="finding m" data-status="fixed" id="f-dead">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-fixed">Corretto</span></div>
+            <h3>Circa 2.600 righe di codice morto</h3>
+            <p>Una seconda landing completa mai usata (<code>src/components/landing/*</code>, <code>src/content/landing.ts</code>, il gruppo <code>app/(marketing)</code> senza pagine) e componenti mai importati: <code>CoachTour</code>, <code>NotificationBell</code>, <code>WelcomeDashboard</code>, <code>DemoDashboard</code>, <code>BlockEditor</code>, <code>SearchBar</code> e altri.</p>
+            <p class="fix"><strong>Fatto:</strong> rimossi; <code>tsc</code> e <code>next build</code> passano dopo la rimozione.</p>
+          </div>
+        </article>
+
+        <article class="finding m" data-status="fixed" id="f-analytics-ts">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-fixed">Corretto</span></div>
+            <h3>Un timestamp non valido mandava in errore l'analytics</h3>
+            <p>Un evento con <code>ts</code> non valido generava un'eccezione e un 500 sull'intero lotto.</p>
+            <p class="fix"><strong>Fatto:</strong> in quel caso si usa l'ora del server.</p>
+          </div>
+        </article>
+
+        <article class="finding m" data-status="open" id="f-repo">
+          <div class="bar"></div>
+          <div>
+            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-open">Da fare</span></div>
+            <h3>Artefatti di build nel repository e app mobile ambigua</h3>
+            <p><code>mobile/dist</code> (bundle Expo compilato) è committato, mentre <code>mobile/</code> contiene un progetto Flutter. Non è chiaro quale sia l'app mobile viva.</p>
+            <p class="fix"><strong>Cosa fare:</strong> scegli una delle due, aggiungi <code>mobile/dist</code> al <code>.gitignore</code> e rimuovilo.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="manca" aria-labelledby="t-manca">
+      <h2 id="t-manca">Cosa manca</h2>
+      <table>
+        <thead><tr><th scope="col">Cosa</th><th scope="col">Perché conta</th><th scope="col">Sforzo</th></tr></thead>
+        <tbody>
+          <tr><td>Dominio proprio</td><td><code>taskly-productivity.vercel.app</code> riduce fiducia, consegna delle email e SEO. Il nome "Taskly" è molto usato da altre app: prima di comprare il dominio, verifica che il marchio sia libero.</td><td>Basso</td></tr>
+          <tr><td>Misura del funnel</td><td>Oggi non sai quanti visitatori si registrano, quanti creano la prima pagina e quanti tornano dopo 7 giorni. Senza questi numeri il marketing va alla cieca.</td><td>Basso</td></tr>
+          <tr><td>Email di ciclo di vita</td><td>Benvenuto, aiuto al giorno 2, promemoria al giorno 7 per chi non torna. Resend è già una dipendenza.</td><td>Medio</td></tr>
+          <tr><td>Video demo reale</td><td>60 secondi registrati sul prodotto vero valgono più di qualsiasi mockup. Serve per landing, Product Hunt e social.</td><td>Basso</td></tr>
+          <tr><td>Monitoraggio errori</td><td>Gli errori finiscono nella tabella analytics e nessuno li guarda. Vercel Observability o Sentry ti avvisano quando qualcosa si rompe.</td><td>Basso</td></tr>
+          <tr><td>Test e CI</td><td>Ogni modifica oggi si verifica a mano. Un test end-to-end del percorso principale evita regressioni come il crash della sidebar.</td><td>Medio</td></tr>
+          <tr><td>Test completo di Taskly.exe</td><td>È l'ultimo passo aperto della distribuzione desktop (login Google e badge). Ricorda anche di ruotare il token Vercel finito in chat.</td><td>Basso</td></tr>
+          <tr><td>Lingua dell'HTML</td><td><code>&lt;html lang="it"&gt;</code> è fisso anche quando l'utente sceglie l'inglese: screen reader e Google leggono la lingua sbagliata.</td><td>Basso</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="marketing" aria-labelledby="t-marketing">
+      <h2 id="t-marketing">Come muoversi con il marketing</h2>
+      <p>Sei uno sviluppatore solo, con budget vicino a zero e un prodotto in un mercato affollatissimo. Non puoi battere Notion sul volume. Puoi vincere su una nicchia precisa e sulla lingua.</p>
+
+      <h3>Posizionamento</h3>
+      <p>La frase che la tua sezione di confronto già dimostra: <strong>più struttura di Notion, meno complessità di ClickUp</strong>. Pagine libere in cui task, obiettivi e calendario vivono dentro il testo, con un'AI che modifica le pagine invece di limitarsi a rispondere. Prodotto e supporto nati in italiano.</p>
+
+      <h3>Pubblico iniziale</h3>
+      <p>Scegline uno e parla solo a lui per tre mesi. Consiglio <strong>studenti universitari italiani</strong>: hanno un problema ricorrente e stagionale (sessioni d'esame, piano di studio, tesi), si passano gli strumenti tra loro e sono raggiungibili sui social e nelle community di ateneo. Alternativa: freelance e creator italiani che gestiscono clienti e contenuti da soli.</p>
+
+      <h3>Canali, in ordine di rendimento atteso</h3>
+      <table>
+        <thead><tr><th scope="col">Canale</th><th scope="col">Cosa fare</th></tr></thead>
+        <tbody>
+          <tr><td>Template come contenuto</td><td>Ogni template (planner esami, piano tesi, obiettivi settimanali) diventa una pagina pubblica indicizzabile e un video breve "come organizzo la sessione con Taskly". La galleria template esiste già: è il motore di contenuti più economico che hai.</td></tr>
+          <tr><td>Video brevi in italiano</td><td>TikTok, Reels e Shorts, 3 a settimana, sempre sul prodotto vero: setup di una pagina, l'AI che riorganizza gli appunti, prima e dopo di una settimana caotica.</td></tr>
+          <tr><td>SEO a coda lunga</td><td>Le 36 pagine di documentazione e le pagine template su ricerche italiane poco competitive, del tipo "planner sessione esami gratis" o "template obiettivi settimanali". Serve il dominio proprio.</td></tr>
+          <tr><td>Community</td><td>Gruppi di ateneo su Telegram e Discord, r/Universitaly, gruppi di freelance. Prima aiuta, poi presenta. Rispetta le regole anti-promozione di ogni gruppo.</td></tr>
+          <tr><td>Build in public</td><td>Racconta su LinkedIn e X cosa costruisci e perché, numeri veri inclusi. Per un founder solo è anche la prova sociale più credibile.</td></tr>
+          <tr><td>Lancio</td><td>Product Hunt e Indie Hackers solo dopo dominio, video, immagine di condivisione e listino onesto. Un lancio si fa una volta sola.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Leva di crescita nel prodotto</h3>
+      <p>Un invito accettato vale messaggi AI in più per entrambi. È semplice da costruire, usa una risorsa che hai già misurata (la quota AI) e premia la condivisione dei workspace, cioè la funzione che porta altri utenti dentro.</p>
+
+      <h3>I numeri da guardare ogni settimana</h3>
+      <ul class="plain">
+        <li><strong>Attivazione:</strong> quota di registrati che creano una pagina con contenuto entro 24 ore.</li>
+        <li><strong>Ritorno a 7 giorni:</strong> quota di registrati che tornano nella seconda settimana.</li>
+        <li><strong>Conversione:</strong> passaggi da Starter a Pro sul totale degli attivi.</li>
+        <li><strong>Origine:</strong> da quale canale arriva chi si attiva, non chi visita soltanto.</li>
+      </ul>
+      <p class="note">Nessun dato d'uso inventato in landing, come da regola del progetto: le recensioni si aggiungono quando esistono, con nome e permesso.</p>
+    </section>
+
+    <section id="ordine" aria-labelledby="t-ordine">
+      <h2 id="t-ordine">Ordine di lavoro consigliato</h2>
+      <ol class="steps">
+        <li>
+          <h3>Questa settimana: rendi vero ciò che prometti</h3>
+          <p>Riscrivi il listino con le sole funzioni reali, applica <code>maxMembers</code>, richiedi il login per l'AI, limita l'endpoint analytics, completa la privacy policy con i fornitori.</p>
+        </li>
+        <li>
+          <h3>Settimana 2: la vetrina</h3>
+          <p>Dominio e marchio, email Resend attiva, video demo di 60 secondi, immagine Open Graph, landing accorciata a sei sezioni.</p>
+        </li>
+        <li>
+          <h3>Settimana 3: misura</h3>
+          <p>Vercel Web Analytics, eventi di attivazione (registrazione, prima pagina, primo task, ritorno), email di benvenuto e del giorno 7, CI con build e un test end-to-end.</p>
+        </li>
+        <li>
+          <h3>Mesi 1 e 2: un pubblico, un canale</h3>
+          <p>Studenti universitari, template come contenuto, 3 video a settimana, presenza nelle community di ateneo. Rivedi i quattro numeri ogni lunedì e cambia solo una cosa alla volta.</p>
+        </li>
+        <li>
+          <h3>Mese 3: lancio</h3>
+          <p>Product Hunt e Indie Hackers con il racconto dei primi mesi. A quel punto avrai anche le prime testimonianze vere da mettere in landing.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="metodo" aria-labelledby="t-metodo">
+      <h2 id="t-metodo">Come è stato fatto</h2>
+      <p>Lettura del codice di API, autenticazione, rate limit, layer dati, schema Supabase, landing e configurazione SEO. <code>tsc --noEmit</code>, <code>eslint src</code> e <code>next build</code> eseguiti prima e dopo le modifiche. Server di produzione avviato in locale e landing controllata con Playwright a 1440px e 390px.</p>
+      <p class="note">Cosa non ho potuto verificare: il database Supabase live (il progetto non è nell'account collegato a questa sessione, quindi RLS e advisor sono controllati solo sullo schema nel repository), il deployment Vercel, i flussi che richiedono chiavi (login, Stripe, AI) e l'app desktop su Windows. I limiti del piano e gli eventi analytics sono verificati solo leggendo il codice.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Striscia di triage generata dalle righe del report: una sola fonte.
+  (function () {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.finding'));
+    var strip = document.getElementById('strip');
+    var labels = { b: 'Bloccante', i: 'Importante', m: 'Minore' };
+    var counts = { fixed: 0, open: 0, b: 0, i: 0, m: 0 };
+    rows.forEach(function (row) {
+      var sev = row.classList.contains('b') ? 'b' : row.classList.contains('i') ? 'i' : 'm';
+      var fixed = row.dataset.status === 'fixed';
+      counts[sev]++; counts[fixed ? 'fixed' : 'open']++;
+      var a = document.createElement('a');
+      a.href = '#' + row.id;
+      a.className = sev + (fixed ? ' fixed' : '');
+      var title = row.querySelector('h3').textContent;
+      a.title = title;
+      a.setAttribute('aria-label', labels[sev] + ', ' + (fixed ? 'corretto' : 'da fare') + ': ' + title);
+      strip.appendChild(a);
+    });
+    document.getElementById('strip-caption').innerHTML =
+      '<span><b>' + rows.length + '</b> problemi</span>' +
+      '<span><b>' + counts.b + '</b> bloccanti, <b>' + counts.i + '</b> importanti, <b>' + counts.m + '</b> minori</span>' +
+      '<span><b>' + counts.fixed + '</b> corretti in questo commit, <b>' + counts.open + '</b> da fare</span>';
+
+    var buttons = document.querySelectorAll('.filters button');
+    Array.prototype.forEach.call(buttons, function (btn) {
+      btn.addEventListener('click', function () {
+        var f = btn.dataset.filter;
+        Array.prototype.forEach.call(buttons, function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        rows.forEach(function (row) { row.hidden = f !== 'all' && row.dataset.status !== f; });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
