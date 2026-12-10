@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable react/no-unescaped-entities */
 
 import { useLanguage } from "../../lib/LanguageContext";
 import React from "react";
@@ -58,10 +57,10 @@ export default function PrivacyPage() {
             <h2 className="text-2xl font-semibold mb-4 text-gray-800 dark:text-gray-100">{t("auth.privacyS3Title")}</h2>
             <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">{t("auth.privacyS3Intro")}</p>
             <ul className="list-disc pl-6 text-gray-700 dark:text-gray-300 space-y-2">
-              <li><strong>{t("auth.privacyS3aLabel")}</strong>{t("auth.privacyS3aText")}</li>
-              <li><strong>{t("auth.privacyS3bLabel")}</strong>{t("auth.privacyS3bText")}</li>
-              <li><strong>{t("auth.privacyS3cLabel")}</strong>{t("auth.privacyS3cText")}</li>
-              <li><strong>{t("auth.privacyS3dLabel")}</strong>{t("auth.privacyS3dText")}</li>
+              <li><strong>{t("auth.privacyS3aLabel")}</strong> {t("auth.privacyS3aText")}</li>
+              <li><strong>{t("auth.privacyS3bLabel")}</strong> {t("auth.privacyS3bText")}</li>
+              <li><strong>{t("auth.privacyS3cLabel")}</strong> {t("auth.privacyS3cText")}</li>
+              <li><strong>{t("auth.privacyS3dLabel")}</strong> {t("auth.privacyS3dText")}</li>
             </ul>
           </section>
 
@@ -74,9 +73,13 @@ export default function PrivacyPage() {
               {t("auth.privacyS4Intro")}
             </p>
             <ul className="list-disc pl-6 text-gray-700 dark:text-gray-300 space-y-2">
-              <li><strong>{t("auth.privacyS4aLabel")}</strong>{t("auth.privacyS4aText")}</li>
-              <li><strong>{t("auth.privacyS4bLabel")}</strong>{t("auth.privacyS4bText")}</li>
-              <li><strong>{t("auth.privacyS4cLabel")}</strong>{t("auth.privacyS4cText")}</li>
+              <li><strong>{t("auth.privacyS4aLabel")}</strong> {t("auth.privacyS4aText")}</li>
+              <li><strong>{t("auth.privacyS4bLabel")}</strong> {t("auth.privacyS4bText")}</li>
+              <li><strong>{t("auth.privacyS4cLabel")}</strong> {t("auth.privacyS4cText")}</li>
+              <li><strong>{t("auth.privacyS4dLabel")}</strong> {t("auth.privacyS4dText")}</li>
+              <li><strong>{t("auth.privacyS4eLabel")}</strong> {t("auth.privacyS4eText")}</li>
+              <li><strong>{t("auth.privacyS4fLabel")}</strong> {t("auth.privacyS4fText")}</li>
+              <li><strong>{t("auth.privacyS4gLabel")}</strong> {t("auth.privacyS4gText")}</li>
             </ul>
           </section>
 
@@ -84,10 +87,10 @@ export default function PrivacyPage() {
             <h2 className="text-2xl font-semibold mb-4 text-gray-800 dark:text-gray-100">{t("auth.privacyS5Title")}</h2>
             <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">{t("auth.privacyS5Intro")}</p>
             <ul className="list-disc pl-6 text-gray-700 dark:text-gray-300 space-y-2">
-              <li><strong>{t("auth.privacyS5aLabel")}</strong>{t("auth.privacyS5aText")}</li>
-              <li><strong>{t("auth.privacyS5bLabel")}</strong>{t("auth.privacyS5bText")}</li>
-              <li><strong>{t("auth.privacyS5cLabel")}</strong>{t("auth.privacyS5cText")}</li>
-              <li><strong>{t("auth.privacyS5dLabel")}</strong>{t("auth.privacyS5dText")}</li>
+              <li><strong>{t("auth.privacyS5aLabel")}</strong> {t("auth.privacyS5aText")}</li>
+              <li><strong>{t("auth.privacyS5bLabel")}</strong> {t("auth.privacyS5bText")}</li>
+              <li><strong>{t("auth.privacyS5cLabel")}</strong> {t("auth.privacyS5cText")}</li>
+              <li><strong>{t("auth.privacyS5dLabel")}</strong> {t("auth.privacyS5dText")}</li>
             </ul>
           </section>
 

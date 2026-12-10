@@ -36,7 +36,7 @@ export const authIt: Record<string, string> = {
 
   // Privacy
   "auth.privacyTitle": "Informativa sulla Privacy",
-  "auth.privacyUpdated": "Ultimo aggiornamento: 18 Settembre 2026",
+  "auth.privacyUpdated": "Ultimo aggiornamento: 10 dicembre 2026",
   "auth.privacyS1Title": "1. Introduzione",
   "auth.privacyS1Body":
     "Benvenuti su Taskly. La tua privacy è fondamentale per noi. Questa Informativa sulla Privacy descrive come raccogliamo, utilizziamo e proteggiamo le tue informazioni quando utilizzi l'applicazione Taskly e i nostri servizi correlati.",
@@ -54,7 +54,7 @@ export const authIt: Record<string, string> = {
   "auth.privacyS2bLi3": "Eventuali collegamenti o documenti caricati nel workspace.",
   "auth.privacyS2cTitle": "Dati tecnici e di utilizzo",
   "auth.privacyS2cBody":
-    "Raccogliamo automaticamente informazioni tecniche limitate per garantire la sicurezza e il corretto funzionamento dell'app, come l'indirizzo IP e il tipo di browser utilizzato.",
+    "Raccogliamo automaticamente informazioni tecniche limitate per garantire la sicurezza e il corretto funzionamento dell'app: indirizzo IP e tipo di browser, le pagine dell'app visitate e i messaggi di errore tecnici generati nel browser. Non usiamo cookie pubblicitari.",
   "auth.privacyS3Title": "3. Come Utilizziamo i tuoi Dati",
   "auth.privacyS3Intro": "Utilizziamo le informazioni raccolte per i seguenti scopi:",
   "auth.privacyS3aLabel": "Fornitura del Servizio:",
@@ -72,12 +72,20 @@ export const authIt: Record<string, string> = {
     "Non vendiamo, noleggiamo né scambiamo i tuoi dati personali con terze parti per scopi di marketing.",
   "auth.privacyS4Intro":
     "Condividiamo i tuoi dati esclusivamente con i nostri fornitori di servizi infrastrutturali che operano come responsabili del trattamento, tra cui:",
-  "auth.privacyS4aLabel": "Google Cloud Platform:",
-  "auth.privacyS4aText": "Per l'hosting, l'autenticazione OAuth e i servizi di database.",
+  "auth.privacyS4aLabel": "Google:",
+  "auth.privacyS4aText": "Per l'accesso con Google (OAuth) e, solo se la colleghi, per l'integrazione con Google Calendar.",
   "auth.privacyS4bLabel": "Supabase:",
-  "auth.privacyS4bText": "Per la gestione del database in tempo reale e l'autenticazione.",
+  "auth.privacyS4bText": "Per il database che conserva i tuoi contenuti e per l'autenticazione degli account.",
   "auth.privacyS4cLabel": "Vercel:",
   "auth.privacyS4cText": "Per il deployment e l'hosting della nostra applicazione web.",
+  "auth.privacyS4dLabel": "Stripe:",
+  "auth.privacyS4dText": "Per i pagamenti degli abbonamenti. I dati della carta li gestisce Stripe: Taskly non li riceve né li conserva.",
+  "auth.privacyS4eLabel": "Resend:",
+  "auth.privacyS4eText": "Per inoltrarci i messaggi che invii dal modulo di supporto (nome, email e testo).",
+  "auth.privacyS4fLabel": "xKiro (assistente AI):",
+  "auth.privacyS4fText": "Per le risposte dell'assistente AI e i riepiloghi delle riunioni. Quando scrivi all'assistente riceve il tuo messaggio, gli ultimi messaggi della chat e il contenuto delle pagine inviato come contesto; per un riepilogo riceve la trascrizione della riunione. Non viene usato se non usi queste funzioni.",
+  "auth.privacyS4gLabel": "Slack e Zoom:",
+  "auth.privacyS4gText": "Solo se colleghi queste integrazioni, per lo scambio dei dati che scegli di condividere con loro.",
   "auth.privacyS5Title": "5. I tuoi Diritti (GDPR)",
   "auth.privacyS5Intro":
     "In conformità al Regolamento Generale sulla Protezione dei Dati (GDPR), hai i seguenti diritti:",
@@ -234,7 +242,7 @@ export const authEn: Record<string, string> = {
 
   // Privacy
   "auth.privacyTitle": "Privacy Policy",
-  "auth.privacyUpdated": "Last updated: September 18, 2026",
+  "auth.privacyUpdated": "Last updated: December 10, 2026",
   "auth.privacyS1Title": "1. Introduction",
   "auth.privacyS1Body":
     "Welcome to Taskly. Your privacy is essential to us. This Privacy Policy describes how we collect, use and protect your information when you use the Taskly application and our related services.",
@@ -252,7 +260,7 @@ export const authEn: Record<string, string> = {
   "auth.privacyS2bLi3": "Any links or documents uploaded to the workspace.",
   "auth.privacyS2cTitle": "Technical and usage data",
   "auth.privacyS2cBody":
-    "We automatically collect limited technical information to ensure the security and proper functioning of the app, such as your IP address and browser type.",
+    "We automatically collect limited technical information to keep the app secure and working: IP address and browser type, the app pages you visit and technical error messages generated in your browser. We do not use advertising cookies.",
   "auth.privacyS3Title": "3. How We Use Your Data",
   "auth.privacyS3Intro": "We use the information we collect for the following purposes:",
   "auth.privacyS3aLabel": "Service Provision:",
@@ -269,12 +277,20 @@ export const authEn: Record<string, string> = {
   "auth.privacyS4Bold": "We do not sell, rent or trade your personal data with third parties for marketing purposes.",
   "auth.privacyS4Intro":
     "We share your data exclusively with our infrastructure service providers acting as data processors, including:",
-  "auth.privacyS4aLabel": "Google Cloud Platform:",
-  "auth.privacyS4aText": "For hosting, OAuth authentication and database services.",
+  "auth.privacyS4aLabel": "Google:",
+  "auth.privacyS4aText": "For Google sign-in (OAuth) and, only if you connect it, the Google Calendar integration.",
   "auth.privacyS4bLabel": "Supabase:",
-  "auth.privacyS4bText": "For real-time database management and authentication.",
+  "auth.privacyS4bText": "For the database that stores your content and for account authentication.",
   "auth.privacyS4cLabel": "Vercel:",
   "auth.privacyS4cText": "For deployment and hosting of our web application.",
+  "auth.privacyS4dLabel": "Stripe:",
+  "auth.privacyS4dText": "For subscription payments. Card details are handled by Stripe: Taskly never receives or stores them.",
+  "auth.privacyS4eLabel": "Resend:",
+  "auth.privacyS4eText": "To deliver to us the messages you send through the support form (name, email and text).",
+  "auth.privacyS4fLabel": "xKiro (AI assistant):",
+  "auth.privacyS4fText": "For AI assistant replies and meeting recaps. When you write to the assistant it receives your message, the latest chat messages and the page content sent as context; for a recap it receives the meeting transcript. It is not used unless you use these features.",
+  "auth.privacyS4gLabel": "Slack and Zoom:",
+  "auth.privacyS4gText": "Only if you connect these integrations, to exchange the data you choose to share with them.",
   "auth.privacyS5Title": "5. Your Rights (GDPR)",
   "auth.privacyS5Intro":
     "In accordance with the General Data Protection Regulation (GDPR), you have the following rights:",
