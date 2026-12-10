@@ -93,7 +93,14 @@ export default function WorkspacesPanel() {
         setNotice("Membro aggiunto.");
         await load();
       } else if (res.status === 403) {
-        setNotice("Non hai i permessi per gestire i membri.");
+        const data = await res.json().catch(() => ({}));
+        setNotice(
+          data?.error === "plan_member_limit"
+            ? data.limit > 1
+              ? `Il piano del proprietario permette fino a ${data.limit} persone per workspace. Passa a un piano superiore per invitarne altre.`
+              : "Il piano Starter non include i workspace condivisi. Passa a Pro per invitare altre persone."
+            : "Non hai i permessi per gestire i membri.",
+        );
       } else if (res.status === 404) {
         setNotice("Utente non trovato.");
       } else {

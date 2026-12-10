@@ -5,7 +5,9 @@ import {
   listWorkspaceMentionTargets,
   upsertWorkspaceMember,
   getProfileByEmail,
+  getProfile,
 } from "@/lib/server/db";
+import { getPlan } from "@/lib/plans";
 import { getAuthUser } from "@/lib/server/auth";
 import { parseBody, unauthorized } from "@/lib/server/http";
 
@@ -69,6 +71,22 @@ export async function POST(
     const profile = await getProfileByEmail(email);
     if (!profile) {
       return NextResponse.json({ error: "user_not_found" }, { status: 404 });
+    }
+
+    // Limite persone (proprietario incluso) dal piano del proprietario; un
+    // cambio di ruolo di chi è già membro non conta come nuovo posto.
+    const alreadyMember = workspace.members.some(
+      (m: { userId: string }) => String(m.userId) === String(profile.id),
+    );
+    if (!alreadyMember) {
+      const owner = await getProfile(workspace.ownerId);
+      const limit = getPlan((owner as any)?.subscription || {}).maxMembers;
+      if (limit !== null && workspace.members.length >= limit) {
+        return NextResponse.json(
+          { error: "plan_member_limit", limit },
+          { status: 403 },
+        );
+      }
     }
 
     await upsertWorkspaceMember(workspace._id, profile.id, role);
