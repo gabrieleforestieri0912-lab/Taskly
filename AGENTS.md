@@ -154,9 +154,16 @@
     video demo segnaposto, Starter "3 pagine"), sitemap con pagine private.
     Rimosso codice morto: `components/landing/*`, `app/(marketing)`,
     `content/landing.ts`, ProductDemo, CoachTour, NotificationBell e altri.
-    APERTI (decisione utente): voci pricing non implementate (SSO, SLA,
-    backup, export PDF, push...), maxMembers mai applicato, AI ospite con
-    quota in-memory, /api/analytics aperto, support form senza Resend.
+    Chiusi il 2026-12-10: listino solo funzioni reali (Pro = AI illimitata
+    + 5 persone, Business = 10, Enterprise su misura); `maxMembers` applicato
+    in POST /workspaces/[id]/members (piano del PROPRIETARIO, 403
+    plan_member_limit); `getPlan` ignora piani con status Stripe diverso da
+    active/trialing/past_due; /api/ai/chat solo loggati (401
+    AI_LOGIN_REQUIRED); analytics solo pageview/error max 10 e rimosso
+    /stats/recent; support via RESEND_FROM/SUPPORT_EMAIL (503 se mancano,
+    l'SDK Resend RESTITUISCE l'errore, non lo lancia); privacy con Stripe,
+    Resend, xKiro, Slack/Zoom. APERTO: impostare RESEND_API_KEY e
+    SUPPORT_EMAIL su Vercel (utente).
 ## Convenzioni di lavoro
 - **Salvare sempre su GitHub**: a fine lavoro e a ogni checkpoint, committare e fare
   push su GitHub senza aspettare richiesta dell'utente. Regola da ricordare in

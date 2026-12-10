@@ -150,7 +150,7 @@
       </div>
 
       <div class="verdict">
-        <p><strong>In breve.</strong> Ho corretto in questo commit i bug server trovati (404 API vuoti, 401 intermittenti, rate limit Upstash, analytics) e tutti i testi falsi della landing che si potevano sistemare senza decisioni di business, e ho rimosso circa 2.600 righe di codice morto. Restano aperte decisioni che spettano a te: cosa vendere davvero nei piani a pagamento, se l'AI deve funzionare senza login, e il dominio. Prima di spendere tempo nel marketing, chiudi i punti bloccanti: portare traffico su promesse non mantenute brucia i primi utenti.</p>
+        <p><strong>In breve.</strong> Il 9 dicembre ho corretto i bug server trovati (404 API vuoti, 401 intermittenti, rate limit Upstash, analytics), tutti i testi falsi della landing e circa 2.600 righe di codice morto. Il 10 dicembre ho chiuso i sei punti aperti più urgenti: listino onesto, limiti dei piani, AI solo con login, analytics limitato, form di supporto e privacy. Ora restano la configurazione di Resend su Vercel, il dominio e la vetrina (video, immagine di condivisione, landing più corta). Da lì in poi il marketing non porta più traffico su promesse non mantenute.</p>
       </div>
     </section>
 
@@ -190,13 +190,13 @@
       </div>
 
       <div id="findings">
-        <article class="finding b" data-status="open" id="f-pricing">
+        <article class="finding b" data-status="fixed" id="f-pricing">
           <div class="bar"></div>
           <div>
-            <div class="meta"><span class="tag sev-b">Bloccante</span><span class="tag st-open">Da fare</span></div>
+            <div class="meta"><span class="tag sev-b">Bloccante</span><span class="tag st-fixed">Corretto</span></div>
             <h3>Il listino vende funzioni che non esistono</h3>
             <p>Pro promette notifiche push intelligenti, export PDF, backup automatici giornalieri e supporto 24/7. Business promette report di produttività e un account manager. Enterprise promette SSO/SAML, SLA al 99,9%, audit log e API complete. Nel codice nessuna di queste c'è. Con Stripe attivo è una promessa contrattuale verso chi paga, e in Italia rischia di essere una pratica commerciale scorretta.</p>
-            <p class="fix"><strong>Cosa fare:</strong> lascia nel listino solo ciò che esiste (AI illimitata, workspace condivisi, export CSV, integrazioni Google/Slack) e sposta il resto in una riga "in arrivo" senza data. Testi in <code>src/lib/i18n-areas/landing.ts</code> (chiavi <code>land.pr*</code>).</p>
+            <p class="fix"><strong>Fatto (10 dicembre):</strong> listino riscritto in IT ed EN con sole funzioni reali. Pro: AI senza limite giornaliero e workspace condivisi fino a 5 persone. Business: fino a 10. Enterprise: condizioni su misura. Business ora offre poco più di Pro: valuta se aggiungere un vantaggio reale o accorpare i due piani.</p>
           </div>
         </article>
 
@@ -210,33 +210,33 @@
           </div>
         </article>
 
-        <article class="finding i" data-status="open" id="f-plans">
+        <article class="finding i" data-status="fixed" id="f-plans">
           <div class="bar"></div>
           <div>
-            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-fixed">Corretto</span></div>
             <h3>I piani a pagamento non hanno limiti applicati, tranne l'AI</h3>
             <p><code>maxMembers</code> è definito in <code>src/lib/plans.ts</code> ma non viene mai letto: uno Starter può invitare membri senza limite. Le pagine sono illimitate per tutti. L'unica differenza reale tra gratis e Pro è la quota di 5 messaggi AI al giorno. Il listino dice anche "Fino a 10 membri" per Business mentre il codice ne prevede 20.</p>
-            <p class="fix"><strong>Cosa fare:</strong> decidi la leva di upgrade (consiglio: AI illimitata e membri oltre 1 nei workspace condivisi), applica <code>maxMembers</code> nella route degli inviti <code>src/app/api/workspaces/[id]/members</code> e allinea il numero tra listino e codice.</p>
+            <p class="fix"><strong>Fatto (10 dicembre):</strong> il limite di persone per workspace (Starter 1, Pro 5, Business 10) si applica agli inviti in base al piano del proprietario. Business portato a 10 come da listino. Trovato e corretto anche un bug collegato: chi disdiceva l'abbonamento restava sul piano a pagamento per sempre, perché lo stato Stripe veniva ignorato.</p>
           </div>
         </article>
 
-        <article class="finding i" data-status="open" id="f-ai-guest">
+        <article class="finding i" data-status="fixed" id="f-ai-guest">
           <div class="bar"></div>
           <div>
-            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-fixed">Corretto</span></div>
             <h3>L'AI risponde anche senza login, con un limite che su Vercel non regge</h3>
             <p><code>/api/ai/chat</code> accetta ospiti e conta i loro messaggi in una mappa in memoria per IP (<code>src/lib/server/aiQuota.ts</code>). Su Vercel ogni istanza ha la sua mappa e le istanze nuove partono da zero: chi insiste può generare costi sul provider AI ben oltre 5 messaggi al giorno.</p>
-            <p class="fix"><strong>Cosa fare:</strong> richiedi il login per la chat AI (la via più semplice) oppure configura Upstash e sposta lì anche questo contatore.</p>
+            <p class="fix"><strong>Fatto (10 dicembre):</strong> la chat AI risponde solo agli utenti registrati; agli ospiti mostra "Accedi o registrati gratis per usare l'assistente AI".</p>
           </div>
         </article>
 
-        <article class="finding i" data-status="open" id="f-analytics">
+        <article class="finding i" data-status="fixed" id="f-analytics">
           <div class="bar"></div>
           <div>
-            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-fixed">Corretto</span></div>
             <h3>L'endpoint analytics è aperto e accetta 1.000 eventi per richiesta</h3>
             <p><code>/api/analytics/events</code> non richiede autenticazione, accetta payload arbitrari e scrive fino a 1.000 righe per chiamata nella tabella <code>analytics</code>. Chiunque può riempirla. In più registra solo la prima pagina caricata: la navigazione interna non viene contata.</p>
-            <p class="fix"><strong>Cosa fare:</strong> limita a circa 20 eventi e a una dimensione massima del payload, oppure sostituiscilo con Vercel Web Analytics e tieni l'endpoint solo per gli errori.</p>
+            <p class="fix"><strong>Fatto (10 dicembre):</strong> solo eventi <code>pageview</code> ed <code>error</code>, massimo 10 per richiesta, testi troncati. Rimosso anche <code>/api/analytics/stats/recent</code>, che faceva leggere a qualsiasi utente loggato gli eventi di tutti. La navigazione interna resta non conteggiata: per il funnel serve uno strumento dedicato.</p>
           </div>
         </article>
 
@@ -246,7 +246,7 @@
             <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
             <h3>Il form di supporto non può inviare email</h3>
             <p>Secondo la memoria del progetto, <code>RESEND_API_KEY</code> e <code>SUPPORT_EMAIL</code> sono vuote su Vercel: <code>/api/support</code> risponde sempre 500. Il mittente <code>noreply@taskly.app</code> richiede inoltre un dominio verificato su Resend. Il tuo indirizzo personale è scritto nel codice come destinatario di riserva.</p>
-            <p class="fix"><strong>Cosa fare:</strong> con un dominio tuo, verificalo su Resend, imposta le due variabili e togli l'indirizzo personale da <code>src/app/api/support/route.ts</code>.</p>
+            <p class="fix"><strong>Codice pronto (10 dicembre):</strong> niente più indirizzo personale nel codice, mittente configurabile, errori di Resend non più nascosti (prima un invio rifiutato risultava riuscito). <strong>Resta a te:</strong> creare la chiave su Resend e impostare <code>RESEND_API_KEY</code> e <code>SUPPORT_EMAIL</code> su Vercel.</p>
           </div>
         </article>
 
@@ -280,13 +280,13 @@
           </div>
         </article>
 
-        <article class="finding i" data-status="open" id="f-privacy">
+        <article class="finding i" data-status="fixed" id="f-privacy">
           <div class="bar"></div>
           <div>
-            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-open">Da fare</span></div>
+            <div class="meta"><span class="tag sev-i">Importante</span><span class="tag st-fixed">Corretto</span></div>
             <h3>La privacy policy non nomina i fornitori che ricevono dati</h3>
-            <p><code>src/app/privacy/page.tsx</code> non cita Supabase, Stripe, Resend né il provider AI xKiro, che riceve il contenuto delle pagine a ogni messaggio. Per il GDPR vanno elencati i responsabili del trattamento e dove si trovano.</p>
-            <p class="fix"><strong>Cosa fare:</strong> aggiungi una sezione sui fornitori, con finalità e paese di ciascuno.</p>
+            <p>L'informativa citava Google, Supabase e Vercel ma non Stripe, Resend né il provider AI xKiro, che riceve il contenuto delle pagine a ogni messaggio. Google era descritto come hosting e database, che invece sono Vercel e Supabase.</p>
+            <p class="fix"><strong>Fatto (10 dicembre):</strong> aggiunti Stripe, Resend, xKiro, Slack e Zoom con finalità e dati trasmessi, corretta la voce Google, dichiarati pageview ed errori tecnici. Restano da far verificare a un legale base giuridica e trasferimenti fuori dall'UE.</p>
           </div>
         </article>
 
@@ -420,7 +420,7 @@
       <ol class="steps">
         <li>
           <h3>Questa settimana: rendi vero ciò che prometti</h3>
-          <p>Riscrivi il listino con le sole funzioni reali, applica <code>maxMembers</code>, richiedi il login per l'AI, limita l'endpoint analytics, completa la privacy policy con i fornitori.</p>
+          <p>Fatto il 10 dicembre: listino onesto, limite membri, AI solo con login, analytics limitato, privacy con i fornitori. Manca solo la configurazione di Resend su Vercel.</p>
         </li>
         <li>
           <h3>Settimana 2: la vetrina</h3>
