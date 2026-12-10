@@ -22,7 +22,7 @@ export default function ImportExport({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "plannilab_export.md";
+      a.download = "taskly_export.md";
       a.click();
       URL.revokeObjectURL(url);
       setStatus("success");

@@ -163,8 +163,7 @@ function Pricing() {
         t("land.prProF3"),
         t("land.prProF4"),
         t("land.prProF5"),
-        t("land.prProF6"),
-        t("land.prProF7")
+        t("land.prProF6")
       ],
       buttonText: t("land.prProBtn"),
       isPopular: true,
@@ -179,12 +178,7 @@ function Pricing() {
       icon: ShieldCheck,
       features: [
         t("land.prBizF1"),
-        t("land.prBizF2"),
-        t("land.prBizF3"),
-        t("land.prBizF4"),
-        t("land.prBizF5"),
-        t("land.prBizF6"),
-        t("land.prBizF7")
+        t("land.prBizF2")
       ],
       buttonText: t("land.prBizBtn"),
       isPopular: false,
@@ -201,10 +195,7 @@ function Pricing() {
         t("land.prEntF1"),
         t("land.prEntF2"),
         t("land.prEntF3"),
-        t("land.prEntF4"),
-        t("land.prEntF5"),
-        t("land.prEntF6"),
-        t("land.prEntF7")
+        t("land.prEntF4")
       ],
       buttonText: t("land.prEntBtn"),
       isPopular: false,
