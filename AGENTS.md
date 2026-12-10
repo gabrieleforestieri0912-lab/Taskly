@@ -22,6 +22,13 @@
   dolori concreti documentati pubblicamente + risposta Taskly con SOLO
   funzioni reali) + matrice qualitativa 5 righe con legenda â—â—â—‹ e nota di
   onestÃ . L'utente la considera un punto cardine: niente superficialitÃ .
+- Struttura (2026-12-10): 6 sezioni = Hero, `#demo` (DashboardShowcase),
+  `#features` (HowItWorks), `#comparison`, `#pricing`, `#faq` + CtaBanner.
+  Rimosse ValueProposition/GettingStarted/ProblemSolution/SocialProof/
+  UseCases/AppsSection (ripetitive; le app stanno su `/download`).
+- Anteprima link: `src/app/opengraph-image.tsx` (next/og, statica al build,
+  vale anche per X). Solo font Geist di default: niente glifi esotici (✓
+  ecc.) o il build tenta un download font e fallisce.
 
 ## Decisioni prese (non regredire)
 1. **Template/progetti come Pagina Vuota**: template e progetti nascono come pagine
@@ -164,6 +171,12 @@
     l'SDK Resend RESTITUISCE l'errore, non lo lancia); privacy con Stripe,
     Resend, xKiro, Slack/Zoom. APERTO: impostare RESEND_API_KEY e
     SUPPORT_EMAIL su Vercel (utente).
+    Chiusi il 2026-12-10 (2): ESLint a zero (vedi Bug risolti), landing a
+    6 sezioni + OG image, funnel d'uso in `supabase/funnel.sql` (sola
+    lettura: registrati -> pagina creata (>=2 pagine, l'onboarding ne crea
+    1) -> ritorno 1g/7g via `pages.updated_at`; visite da `analytics`).
+    Niente nuovi eventi/dipendenze per misurare. APERTO: video demo (da
+    registrare a mano dall'utente), dominio.
 ## Convenzioni di lavoro
 - **Salvare sempre su GitHub**: a fine lavoro e a ogni checkpoint, committare e fare
   push su GitHub senza aspettare richiesta dell'utente. Regola da ricordare in
@@ -201,6 +214,12 @@
 - Picker icone: tutte le 1500+ subito (niente paginazione), colore icone
   (7 colori, applicato subito o alla scelta), ~250 emoji in 8 sezioni
   (fromCodePoint, mai surrogate a mano).
+- React Compiler + ESLint (`react-hooks/set-state-in-effect`, ref in render):
+  niente `setState` sincrono negli effect; valori derivati in render o
+  pattern "prev key" (`if (key !== prevKey) { setPrevKey(key); ... }`),
+  localStorage con init lazy o `useSyncExternalStore` (useOnboarding).
+  Il compilatore segnala solo il PRIMO errore per componente: dopo un fix
+  rilanciare eslint. Verificare la Sidebar con Playwright a ogni modifica.
 - 429 AI = limiter globale /api (non crediti reali): messaggio "Crediti AI
   esauriti" con Retry-After; NotificationBell rimosso (non era montato, audit 2026-12);
   budget 600 req/15min per IP.

@@ -150,7 +150,7 @@
       </div>
 
       <div class="verdict">
-        <p><strong>In breve.</strong> Il 9 dicembre ho corretto i bug server trovati (404 API vuoti, 401 intermittenti, rate limit Upstash, analytics), tutti i testi falsi della landing e circa 2.600 righe di codice morto. Il 10 dicembre ho chiuso i sei punti aperti più urgenti: listino onesto, limiti dei piani, AI solo con login, analytics limitato, form di supporto e privacy. Ora restano la configurazione di Resend su Vercel, il dominio e la vetrina (video, immagine di condivisione, landing più corta). Da lì in poi il marketing non porta più traffico su promesse non mantenute.</p>
+        <p><strong>In breve.</strong> Il 9 dicembre ho corretto i bug server trovati (404 API vuoti, 401 intermittenti, rate limit Upstash, analytics), tutti i testi falsi della landing e circa 2.600 righe di codice morto. Il 10 dicembre ho chiuso i sei punti aperti più urgenti: listino onesto, limiti dei piani, AI solo con login, analytics limitato, form di supporto e privacy. Sempre il 10 dicembre: landing a sei sezioni, immagine di condivisione, ESLint a zero e query per il funnel in <code>supabase/funnel.sql</code>. Ora restano la configurazione di Resend su Vercel, il dominio e il video demo, che va girato a mano. Da lì in poi il marketing non porta più traffico su promesse non mantenute.</p>
       </div>
     </section>
 
@@ -290,13 +290,13 @@
           </div>
         </article>
 
-        <article class="finding m" data-status="open" id="f-lint">
+        <article class="finding m" data-status="fixed" id="f-lint">
           <div class="bar"></div>
           <div>
-            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-open">Da fare</span></div>
+            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-fixed">Corretto</span></div>
             <h3>Sei errori ESLint delle regole del React Compiler</h3>
             <p>Lettura di ref durante il render in <code>src/components/Sidebar.tsx:530</code>, <code>setState</code> sincrono negli effect in <code>src/components/MyTasksView.tsx:96</code> e <code>src/hooks/useOnboarding.ts:153</code>. Con il React Compiler attivo questi componenti possono mostrare dati vecchi o non essere ottimizzati.</p>
-            <p class="fix"><strong>Cosa fare:</strong> correggerli uno alla volta con una verifica Playwright della sidebar: è la parte dove in passato c'è stato un crash.</p>
+            <p class="fix"><strong>Fatto (10 dicembre):</strong> ESLint ora a zero errori. Sistemati i sei originali e altri sette che il compilatore nascondeva in <code>Sidebar.tsx</code>: stati derivati in render invece che negli effect, rimosso <code>pageHistory</code> (scritto in localStorage ma mai letto), store onboarding su <code>useSyncExternalStore</code>. Verificato con Playwright: onboarding nelle 3 modalità, 6 tipi di pagina, 6 template in modalità libera e strutturata, editor, task, cestino, ricerca, mobile e tema scuro. La stessa prova ha trovato e corretto due bug: titolo "Caricamento..." sulle pagine vuote e asterischi visibili nel template Meeting Notes.</p>
           </div>
         </article>
 
@@ -310,13 +310,13 @@
           </div>
         </article>
 
-        <article class="finding m" data-status="open" id="f-landing-length">
+        <article class="finding m" data-status="fixed" id="f-landing-length">
           <div class="bar"></div>
           <div>
-            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-open">Da fare</span></div>
+            <div class="meta"><span class="tag sev-m">Minore</span><span class="tag st-fixed">Corretto</span></div>
             <h3>Landing troppo lunga e senza immagine di condivisione</h3>
             <p>13 sezioni: 14 schermate su desktop, 24 su mobile. Molte ripetono lo stesso messaggio ("tutto in un posto"). Manca l'immagine Open Graph, quindi i link condivisi su WhatsApp, LinkedIn e X appaiono senza anteprima. Lo schema FAQ è inserito in ogni pagina invece che solo nella home.</p>
-            <p class="fix"><strong>Cosa fare:</strong> tieni hero, demo interattiva, confronto, prezzi, FAQ e CTA finale; aggiungi <code>src/app/opengraph-image.png</code>.</p>
+            <p class="fix"><strong>Fatto (10 dicembre):</strong> sei sezioni (hero, demo interattiva, funzioni, confronto, prezzi, FAQ) più il banner finale: 9 schermate su desktop, 16 su mobile. Tolte 6 sezioni ripetitive e le loro 150 traduzioni; le app restano su <code>/download</code>. Immagine di condivisione generata al build da <code>src/app/opengraph-image.tsx</code>, usata anche da X. Lo schema FAQ in ogni pagina resta da spostare.</p>
           </div>
         </article>
 
@@ -424,11 +424,11 @@
         </li>
         <li>
           <h3>Settimana 2: la vetrina</h3>
-          <p>Dominio e marchio, email Resend attiva, video demo di 60 secondi, immagine Open Graph, landing accorciata a sei sezioni.</p>
+          <p>Fatti immagine Open Graph e landing a sei sezioni. Restano dominio e marchio, email Resend attiva e un video demo di 60 secondi registrato da te sul prodotto vero, con la tua voce.</p>
         </li>
         <li>
           <h3>Settimana 3: misura</h3>
-          <p>Vercel Web Analytics, eventi di attivazione (registrazione, prima pagina, primo task, ritorno), email di benvenuto e del giorno 7, CI con build e un test end-to-end.</p>
+          <p>Funnel pronto senza nuovo codice: <code>supabase/funnel.sql</code> conta registrati, pagina creata, ritorno a 1 e 7 giorni per settimana, più le visite di landing e registrazione dalla tabella <code>analytics</code>. Restano le email di benvenuto e del giorno 7 e una CI con build e un test end-to-end.</p>
         </li>
         <li>
           <h3>Mesi 1 e 2: un pubblico, un canale</h3>
