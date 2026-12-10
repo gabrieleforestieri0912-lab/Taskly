@@ -19,9 +19,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
-  Star,
   User,
-  Users,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -74,7 +72,7 @@ export default function Navbar({
       children: [
         {
           name: t("howItWorks"),
-          href: "#getting-started",
+          href: "#features",
           desc: t("land.navDescFlow"),
           icon: Map,
         },
@@ -83,12 +81,6 @@ export default function Navbar({
           href: "#demo",
           desc: t("land.navDescDemoLive"),
           icon: PlayCircle,
-        },
-        {
-          name: t("land.navUseCases"),
-          href: "#use-cases",
-          desc: t("land.navDescUseCases"),
-          icon: Users,
         },
         {
           name: t("land.navComparison"),
@@ -100,16 +92,10 @@ export default function Navbar({
     },
     {
       name: t("land.navReviews"),
-      href: "#social-proof",
+      href: "#pricing",
       key: "reviews",
       hasDropdown: true,
       children: [
-        {
-          name: t("land.navTestimonials"),
-          href: "#social-proof",
-          desc: t("land.navDescTestimonials"),
-          icon: Star,
-        },
         {
           name: t("pricing"),
           href: "#pricing",
@@ -129,7 +115,6 @@ export default function Navbar({
 
   const navLinks = [
     { name: t("features"), href: "#features" },
-    { name: t("howItWorks"), href: "#getting-started" },
     { name: t("demo"), href: "#demo" },
     { name: t("pricing"), href: "#pricing" },
     { name: t("faq"), href: "#faq" },
@@ -144,7 +129,7 @@ export default function Navbar({
       children: [
         {
           name: t("howItWorks"),
-          href: "#getting-started",
+          href: "#features",
           desc: t("land.navDescFlow"),
           icon: Map,
         },
@@ -153,12 +138,6 @@ export default function Navbar({
           href: "#demo",
           desc: t("land.navDescDemoLive"),
           icon: PlayCircle,
-        },
-        {
-          name: t("land.navUseCases"),
-          href: "#use-cases",
-          desc: t("land.navDescUseCases"),
-          icon: Users,
         },
         {
           name: t("land.navComparison"),
@@ -172,12 +151,6 @@ export default function Navbar({
       name: t("land.navResources"),
       key: "resources",
       children: [
-        {
-          name: t("land.navTestimonials"),
-          href: "#social-proof",
-          desc: t("land.navDescTestimonials"),
-          icon: Star,
-        },
         {
           name: t("pricing"),
           href: "#pricing",

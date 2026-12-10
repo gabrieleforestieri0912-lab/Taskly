@@ -33,7 +33,7 @@ export default function Footer() {
       links: [
         { label: t("land.footerLinkDocs"), href: "/docs" },
         { label: t("land.footerLinkDemo"), href: "/#demo" },
-        { label: t("land.footerLinkHow"), href: "/#getting-started" },
+        { label: t("land.footerLinkHow"), href: "/#features" },
         { label: t("land.footerLinkFaq"), href: "/#faq" },
         { label: t("land.footerLinkSupport"), href: "/support" },
       ],

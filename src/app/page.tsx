@@ -4,15 +4,9 @@ import { useRouter } from "next/navigation";
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import DashboardShowcase from "../components/DashboardShowcase";
-import ValueProposition from "../components/ValueProposition";
-import GettingStarted from "../components/GettingStarted";
-import ProblemSolution from "../components/ProblemSolution";
-import SocialProof from "../components/SocialProof";
-import UseCases from "../components/UseCases";
 import Comparison from "../components/Comparison";
 import HowItWorks from "../components/HowItWorks";
 import Pricing from "../components/Pricing";
-import AppsSection from "../components/AppsSection";
 import FAQ from "../components/FAQ";
 import CtaBanner from "../components/CtaBanner";
 import Footer from "../components/Footer";
@@ -47,56 +41,23 @@ export default function Home() {
         setIsSidebarOpen={setIsSidebarOpen}
       />
 
-      <Hero onStart={handleStart} onDiscover={() => handleScrollTo("value")} />
+      <Hero onStart={handleStart} onDiscover={() => handleScrollTo("demo")} />
 
       <DashboardShowcase />
 
-      {/* Tutte le sezioni usano lo stesso reveal "up" e la stessa
-          superficie: effetto e sfondo identici lungo tutta la pagina. */}
+      {/* Sei sezioni: hero, demo, funzioni, confronto, prezzi, FAQ (+ CTA).
+          HowItWorks, Pricing e FAQ emettono gia' il proprio <section id=...>:
+          il wrapper resta un div per non duplicare gli id. */}
       <ScrollReveal>
-        <section id="value" className="landing-section">
-          <ValueProposition />
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <section id="getting-started" className="landing-section">
-          <GettingStarted />
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <section id="problem-solution" className="landing-section">
-          <ProblemSolution />
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <section id="social-proof" className="landing-section">
-          <SocialProof />
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <section id="use-cases" className="landing-section">
-          <UseCases />
-        </section>
+        <div>
+          <HowItWorks />
+        </div>
       </ScrollReveal>
 
       <ScrollReveal>
         <section id="comparison" className="landing-section">
           <Comparison />
         </section>
-      </ScrollReveal>
-
-      {/* HowItWorks, Pricing e FAQ emettono gia' il proprio <section id=...>
-          dentro il componente. Avvolgerli qui in un altro <section id=...>
-          produceva due elementi con lo stesso id (HTML non valido e link ad
-          ancore ambigui), quindi per questi tre il wrapper resta un div. */}
-      <ScrollReveal>
-        <div>
-          <HowItWorks />
-        </div>
       </ScrollReveal>
 
       <ScrollReveal>
@@ -108,12 +69,6 @@ export default function Home() {
       <ScrollReveal>
         <div>
           <FAQ />
-        </div>
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <div>
-          <AppsSection />
         </div>
       </ScrollReveal>
 
