@@ -1689,32 +1689,34 @@ async function deleteIntegration(userId: string, provider: string) {
 // ---------------------------------------------------------------------------
 // Analytics (fire-and-forget friendly)
 // ---------------------------------------------------------------------------
+// Endpoint pubblico (pageview + errori dal layout): solo nomi noti, pochi
+// eventi per richiesta e stringhe troncate, così nessuno può gonfiare la tabella.
+const ANALYTICS_NAMES = new Set(["pageview", "error"]);
+const MAX_ANALYTICS_EVENTS = 10;
+
+function clip(value: unknown, max: number): string | null {
+  return typeof value === "string" && value ? value.slice(0, max) : null;
+}
+
 async function insertAnalytics(events: any[]) {
   const supabase = getSupabase();
   const rows = (events || [])
-    .slice(0, 1000)
+    .filter((e) => e && ANALYTICS_NAMES.has(e.name))
+    .slice(0, MAX_ANALYTICS_EVENTS)
     .map((e) => ({
       name: e.name,
-      payload: e.payload || null,
-      url: e.url || null,
+      payload:
+        e.name === "error"
+          ? { message: clip(e.payload?.message, 500), stack: clip(e.payload?.stack, 4000) }
+          : null,
+      url: clip(e.url, 300),
       // ts non valido → ora del server (prima: RangeError → 500).
       ts: (e.ts && !Number.isNaN(new Date(e.ts).getTime()) ? new Date(e.ts) : new Date()).toISOString(),
     }));
   if (rows.length === 0) return { ok: true, received: 0 };
-  const { data, error } = await supabase.from("analytics").insert(rows);
+  const { error } = await supabase.from("analytics").insert(rows);
   if (error) throw error;
   return { ok: true, received: rows.length };
-}
-
-async function recentAnalytics(limit = 50) {
-  const supabase = getSupabase();
-  const { data, error } = await supabase
-    .from("analytics")
-    .select("*")
-    .order("ts", { ascending: false })
-    .limit(limit);
-  if (error) throw error;
-  return (data || []).map(mapAnalytics);
 }
 
 export {
@@ -1788,5 +1790,4 @@ export {
   deleteIntegration,
   // analytics
   insertAnalytics,
-  recentAnalytics,
 };
