@@ -57,11 +57,11 @@ interface MyTasksViewProps {
 export default function MyTasksView({ allPages = [], onNavigateToPage }: MyTasksViewProps) {
   const { t, tWith, language } = useLanguage();
   // Tasks state
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [hasLoaded, setHasLoaded] = useState(false);
+  // Solo client (la dashboard usa useSearchParams): si legge subito dallo storage.
+  const [tasks, setTasks] = useState<Task[]>(loadTasksFromStorage);
 
   // Preferences & Filters state
-  const [prefs, setPrefs] = useState<TaskPreferences>(DEFAULT_TASK_PREFERENCES);
+  const [prefs, setPrefs] = useState<TaskPreferences>(loadTaskPreferences);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   // Selection & Detail drawer
@@ -92,11 +92,6 @@ export default function MyTasksView({ allPages = [], onNavigateToPage }: MyTasks
 
   // Load tasks and prefs on mount
   useEffect(() => {
-    const loaded = loadTasksFromStorage();
-    setTasks(loaded);
-    setPrefs(loadTaskPreferences());
-    setHasLoaded(true);
-
     const handleTasksUpdated = (e: any) => {
       if (e.detail && Array.isArray(e.detail)) {
         setTasks(e.detail);

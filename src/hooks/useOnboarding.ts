@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 export type UseCase = "personal" | "work" | "study";
 export type OnboardingStepId =
@@ -133,59 +133,59 @@ export function trackOnboardingEvent(type: string) {
   } catch {}
 }
 
-export function useOnboarding() {
-  const [state, setState] = useState<OnboardingState>(DEFAULT_STATE);
-  const [hydrated, setHydrated] = useState(false);
+// Store esterno su localStorage: cache per stringa grezza, così lo snapshot
+// resta stabile finché i dati non cambiano (richiesto da useSyncExternalStore).
+let cache: { raw: string | null; value: OnboardingState } = { raw: null, value: DEFAULT_STATE };
+function snapshot(): OnboardingState {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(KEY);
+  } catch {}
+  if (raw !== cache.raw) cache = { raw, value: read() };
+  return cache.value;
+}
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener("taskly-onboarding-updated", onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener("taskly-onboarding-updated", onChange);
+  };
+}
+function save(next: OnboardingState) {
+  write(next);
+  try {
+    window.dispatchEvent(new CustomEvent("taskly-onboarding-updated"));
+  } catch {}
+}
+const noSubscribe = () => () => {};
 
+export function useOnboarding() {
+  const state = useSyncExternalStore(subscribe, snapshot, () => DEFAULT_STATE);
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+
+  // Migrazione una tantum dalle chiavi legacy.
   useEffect(() => {
     try {
       const legacyDone = localStorage.getItem("taskly_onboarding_completed") === "true";
       const legacyUse = localStorage.getItem("taskly_user_usecase");
+      if (localStorage.getItem(KEY) || !(legacyDone || legacyUse)) return;
       const base = read();
-      if (!localStorage.getItem(KEY) && (legacyDone || legacyUse)) {
-        base.completed = legacyDone || base.completed;
-        if (legacyUse === "work" || legacyUse === "study" || legacyUse === "personal") base.useCase = legacyUse;
-        base.dismissedChecklist = localStorage.getItem("taskly_hide_checklist") === "true";
-        base.templatesOpened = localStorage.getItem("taskly_templates_opened") === "true";
-        base.myTasksVisited = localStorage.getItem("taskly_mytasks_visited") === "true";
-        write(base);
-      }
-      setState(read());
+      base.completed = legacyDone || base.completed;
+      if (legacyUse === "work" || legacyUse === "study" || legacyUse === "personal") base.useCase = legacyUse;
+      base.dismissedChecklist = localStorage.getItem("taskly_hide_checklist") === "true";
+      base.templatesOpened = localStorage.getItem("taskly_templates_opened") === "true";
+      base.myTasksVisited = localStorage.getItem("taskly_mytasks_visited") === "true";
+      save(base);
     } catch {}
-    setHydrated(true);
-    const sync = () => {
-      try {
-        setState(read());
-      } catch {}
-    };
-    window.addEventListener("storage", sync);
-    window.addEventListener("taskly-onboarding-updated", sync);
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("taskly-onboarding-updated", sync);
-    };
   }, []);
 
   const update = useCallback((patch: Partial<OnboardingState>) => {
-    setState((prev) => {
-      const next = { ...prev, ...patch };
-      write(next);
-      try {
-        window.dispatchEvent(new CustomEvent("taskly-onboarding-updated"));
-      } catch {}
-      return next;
-    });
+    save({ ...snapshot(), ...patch });
   }, []);
 
   const track = useCallback((type: string) => {
-    setState((prev) => {
-      const next = applyEvent(prev, type);
-      write(next);
-      try {
-        window.dispatchEvent(new CustomEvent("taskly-onboarding-updated"));
-      } catch {}
-      return next;
-    });
+    save(applyEvent(snapshot(), type));
   }, []);
 
   const suggestion = useMemo(() => nextSuggestedAction(state), [state]);

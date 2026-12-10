@@ -227,7 +227,7 @@ const TEMPLATES = [
     color: "text-violet-500",
     bg: "bg-violet-50 dark:bg-violet-900/20",
     initialData: {
-      text: "# Verbale Incontro\n\n**Data:** \n**Partecipanti:** \n\n## Agenda\n- \n\n## Discussione\n- \n\n## Azioni\n- [ ] Task 1",
+      text: "# Verbale Incontro\n\nData: \nPartecipanti: \n\n## Agenda\n- \n\n## Discussione\n- \n\n## Azioni\n- [ ] Task 1",
       tags: ["meeting", "work"],
     },
   },

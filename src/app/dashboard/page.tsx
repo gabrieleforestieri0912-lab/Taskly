@@ -1477,7 +1477,7 @@ function DashboardContent() {
           </>
         );
       };
-      const title = effectivePage.label || "Caricamento...";
+      const title = effectivePage.label || "";
 
       if (pageType === "tasks") {
         // Roadmap sempre Kanban; le altre pagine seguono la preferenza

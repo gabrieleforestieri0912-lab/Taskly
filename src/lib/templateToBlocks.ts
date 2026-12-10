@@ -120,9 +120,10 @@ function markdownTextToBlocks(text: string): any[] {
       blocks.push({ id: genId("c"), type: "checkbox", content: cb[2], checked: cb[1].toLowerCase() === "x" });
       continue;
     }
-    const bullet = /^(?:-|\*|•)\s+(.*)$/.exec(line);
+    // "- " vuoto arriva già trimmato come "-": va comunque letto come elenco.
+    const bullet = /^(?:-|\*|•)(?:\s+(.*))?$/.exec(line);
     if (bullet) {
-      blocks.push({ id: genId("b"), type: "bullet", content: bullet[1] });
+      blocks.push({ id: genId("b"), type: "bullet", content: bullet[1] ?? "" });
       continue;
     }
     const numbered = /^\d+[.)]\s+(.*)$/.exec(line);

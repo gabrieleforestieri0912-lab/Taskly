@@ -133,11 +133,11 @@ export default function Sidebar({
   const user = propUser || localUser;
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
-  const moreRef = useRef<HTMLButtonElement | null>(null);
+  // Posizione del bottone letta al click: leggere un ref nel render è vietato.
+  const [moreRect, setMoreRect] = useState<DOMRect | null>(null);
   const [moreMenuPos, setMoreMenuPos] = useState<any>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [pageHistory, setPageHistory] = useState<any[]>([]);
   const [isTranscriptionMode, setIsTranscriptionMode] = useState(
     () =>
       pathname?.startsWith("/meetings") ||
@@ -151,7 +151,7 @@ export default function Sidebar({
   const [isTrashOpen, setIsTrashOpen] = useState(false);
   const [trashSearch, setTrashSearch] = useState("");
   // Doppia conferma per l'eliminazione definitiva: primo click arma la riga,
-  // secondo click esegue. Si azzera alla chiusura del popup.
+  // secondo click esegue. Si azzera a ogni apertura del popup.
   const [confirmHardDeleteId, setConfirmHardDeleteId] = useState<string | null>(null);
   const [expandedPages, setExpandedPages] = useState(() => {
     try {
@@ -187,13 +187,15 @@ export default function Sidebar({
     return () => window.removeEventListener("taskly-tasks-updated", updateCount);
   }, []);
 
-  // Auto-expand ancestors of the active page so deep pages are visible in the tree
-  useEffect(() => {
-    if (!activePageId || !pages || pages.length === 0) return;
-    const ancestorIds = getAncestorIds(pages, activePageId);
-    if (ancestorIds.size === 0) return;
-
-    setExpandedPages((prev: Record<string, boolean>) => {
+  // Auto-expand ancestors of the active page so deep pages are visible in the tree.
+  // Aggiornato in render (non in effect) solo quando cambia la catena di antenati.
+  const ancestorIds =
+    activePageId && pages?.length ? getAncestorIds(pages, activePageId) : new Set<string>();
+  const ancestorKey = [...ancestorIds].join(",");
+  const [prevAncestorKey, setPrevAncestorKey] = useState("");
+  if (ancestorKey !== prevAncestorKey) {
+    setPrevAncestorKey(ancestorKey);
+    if (ancestorIds.size > 0) setExpandedPages((prev: Record<string, boolean>) => {
       let changed = false;
       const next = { ...prev };
       for (const id of ancestorIds) {
@@ -210,61 +212,19 @@ export default function Sidebar({
       }
       return prev;
     });
-  }, [activePageId, pages]);
+  }
 
-  const [isAIActive, setIsAIActive] = useState(false);
+  const [isAIActive, setIsAIActive] = useState(
+    () => pathname === "/dashboard" && !!searchParams?.get("ai"),
+  );
   const [aiMessages, setAiMessages] = useState<any[]>([]);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteCopied, setInviteCopied] = useState(false);
   const [inviteSent, setInviteSent] = useState(false);
-  const [deletedCounts, setDeletedCounts] = useState({
-    pages: 0,
-    tasks: 0,
-    goals: 0,
-  });
-
-  useEffect(() => {
-    try {
-      const savedHistory = localStorage.getItem("page_history");
-      if (savedHistory) {
-        // load saved history but we'll filter deleted pages at render time
-        setPageHistory(JSON.parse(savedHistory));
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (activePageId && pages?.length > 0) {
-      const activePage = pages.find(
-        (p) => String(p.id) === String(activePageId),
-      );
-      if (activePage && !activePage.deleted) {
-        setPageHistory((prev) => {
-          const filtered = prev.filter(
-            (p) => String(p.id) !== String(activePageId),
-          );
-          const updated = [
-            { id: activePage.id, label: activePage.label },
-            ...filtered,
-          ].slice(0, 10);
-          localStorage.setItem("page_history", JSON.stringify(updated));
-          return updated;
-        });
-      } else if (activePage && activePage.deleted) {
-        // if the active page is deleted, remove it from history
-        setPageHistory((prev) => {
-          const updated = prev.filter(
-            (p) => String(p.id) !== String(activePageId),
-          );
-          localStorage.setItem("page_history", JSON.stringify(updated));
-          return updated;
-        });
-      }
-    }
-  }, [activePageId, pages]);
+  const deletedCounts = {
+    pages: Array.isArray(pages) ? pages.filter((p) => p && p.deleted).length : 0,
+  };
 
   useEffect(() => {
     const onOpen = () => setIsAIActive(true);
@@ -287,33 +247,24 @@ export default function Sidebar({
     };
   }, []);
 
-  useEffect(() => {
-    try {
-      const pagesDeleted = Array.isArray(pages)
-        ? pages.filter((p) => p && p.deleted).length
-        : 0;
-      setDeletedCounts({
-        pages: pagesDeleted,
-        tasks: 0,
-        goals: 0,
-      });
-    } catch {
-      setDeletedCounts({ pages: 0, tasks: 0, goals: 0 });
-    }
-  }, [pages]);
-
-  useEffect(() => {
+  // Modalità derivate dalla rotta: riallineate in render quando la rotta cambia
+  // (i click della sidebar possono comunque cambiarle senza navigare).
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     if (pathname) {
       setIsTranscriptionMode(
         pathname.startsWith("/meetings") ||
           pathname.startsWith("/transcription"),
       );
     }
-  }, [pathname]);
-
-  useEffect(() => {
+  }
+  const routeKey = `${pathname}?${searchParams?.toString() ?? ""}`;
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
+  if (routeKey !== prevRouteKey) {
+    setPrevRouteKey(routeKey);
     setIsAIActive(pathname === "/dashboard" && !!searchParams?.get("ai"));
-  }, [pathname, searchParams]);
+  }
 
   const handleLogout = async (e?: any) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -527,8 +478,8 @@ export default function Sidebar({
   // all'account in fondo alla sidebar. Stesso pattern del profile menu:
   // posizione in fixed calcolata dal bottone, chiusura su click fuori / Esc.
   let moreMenuPortal: React.ReactNode = null;
-  if (isMoreOpen && moreRef.current && typeof document !== "undefined") {
-    const rect = moreRef.current.getBoundingClientRect();
+  if (isMoreOpen && moreRect && typeof document !== "undefined") {
+    const rect = moreRect;
     const menuW = 232;
     const left = Math.max(
       8,
@@ -572,6 +523,7 @@ export default function Sidebar({
           onClick={() => {
             setIsMoreOpen(false);
             setTrashSearch("");
+            setConfirmHardDeleteId(null);
             setIsTrashOpen((s) => !s);
           }}
           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100/80 dark:hover:bg-white/5 transition-colors"
@@ -1215,12 +1167,8 @@ export default function Sidebar({
   }
 
   // close trash menu on outside click or Esc
-  // Alla chiusura si azzera anche l'eventuale conferma armata.
   useEffect(() => {
-    if (!isTrashOpen) {
-      setConfirmHardDeleteId(null);
-      return;
-    }
+    if (!isTrashOpen) return;
     const onDocClick = () => setIsTrashOpen(false);
     const onEsc = (e) => {
       if (e.key === "Escape") setIsTrashOpen(false);
@@ -1652,9 +1600,9 @@ export default function Sidebar({
 
             {/* ⋯ more menu trigger */}
             <button
-              ref={moreRef}
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                setMoreRect(e.currentTarget.getBoundingClientRect());
                 setIsProfileOpen(false);
                 setIsMoreOpen((s) => !s);
               }}
