@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL;
+// onboarding@resend.dev funziona senza dominio verificato ma consegna solo
+// all'email del proprietario dell'account Resend: va bene per la casella di
+// supporto. Con un dominio verificato impostare RESEND_FROM.
+const RESEND_FROM = process.env.RESEND_FROM || 'Taskly <onboarding@resend.dev>';
 
 // Encode untrusted values before they enter the HTML email body so a
 // submission cannot inject markup into the operator's inbox.
@@ -33,9 +38,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const nomePulito = name ? String(name).trim() : '';
-    const emailPulita = email ? String(email).trim().toLowerCase() : '';
-    const messaggioPulito = String(message).trim();
+    const nomePulito = name ? String(name).trim().slice(0, 100) : '';
+    const emailPulita = email ? String(email).trim().toLowerCase().slice(0, 254) : '';
+    const messaggioPulito = String(message).trim().slice(0, 5000);
+
+    if (!resend || !SUPPORT_EMAIL) {
+      console.error('Support form: RESEND_API_KEY o SUPPORT_EMAIL mancanti');
+      return NextResponse.json(
+        { error: 'Invio non configurato sul server.' },
+        { status: 503 }
+      );
+    }
 
     if (emailPulita) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -48,10 +61,10 @@ export async function POST(request: Request) {
     }
 
     try {
-      if (!resend) throw new Error('Resend not configured');
-      await resend.emails.send({
-        from: 'Taskly <noreply@taskly.app>',
-        to: process.env.SUPPORT_EMAIL || 'gabriele.forestieri0912@gmail.com',
+      const { error: sendError } = await resend.emails.send({
+        from: RESEND_FROM,
+        to: SUPPORT_EMAIL,
+        ...(emailPulita ? { replyTo: emailPulita } : {}),
         subject: `Nuovo feedback${nomePulito ? ` da ${nomePulito.replace(/[\r\n]+/g, ' ')}` : ''}`,
         html: `
           <h2>Nuovo feedback</h2>
@@ -61,6 +74,9 @@ export async function POST(request: Request) {
           <p>${escapeHtml(messaggioPulito)}</p>
         `,
       });
+      // L'SDK restituisce l'errore invece di lanciarlo: senza questo controllo
+      // un invio rifiutato da Resend risultava riuscito.
+      if (sendError) throw new Error(sendError.message);
     } catch (emailError) {
       console.error('Email send error:', emailError);
       return NextResponse.json(

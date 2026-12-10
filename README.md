@@ -56,7 +56,7 @@ Copy `.env.example` into `.env` and fill in:
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard |
 | `XKIRO_API_KEY` / `XKIRO_BASE_URL` / `XKIRO_CHAT_MODEL` | xKiro (unico provider AI — defaults `https://api.xkiro.com/v1`, `mistralai/mistral-medium-3.5`) |
 | `ENABLE_VECTOR` | `false` — ricerca semantica disabilitata (fallback full-text Postgres) |
-| `RESEND_API_KEY` / `SUPPORT_EMAIL` | Resend (support form emails) — without a key `/api/support` returns 500 |
+| `RESEND_API_KEY` / `SUPPORT_EMAIL` / `RESEND_FROM` | Resend (support form). `SUPPORT_EMAIL` = inbox that receives messages; `RESEND_FROM` optional (default `onboarding@resend.dev`, which only delivers to the Resend account owner's email). Missing key or inbox → `/api/support` returns 503 |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Optional — accurate global rate limiting on serverless (falls back to in-memory) |
 | `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW_MS` | Optional — defaults `200` requests / `900000` ms (15 min). `RATE_LIMIT_DISABLED=1` disables it |
 
