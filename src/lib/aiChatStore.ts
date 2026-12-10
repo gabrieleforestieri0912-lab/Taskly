@@ -312,6 +312,13 @@ async function streamChat(
     signal,
   });
   if (!res.ok) {
+    if (res.status === 401) {
+      const data401 = await res.json().catch(() => null);
+      throw new Error(
+        (typeof data401?.error === "string" && data401.error) ||
+        "Accedi per usare l'assistente AI.",
+      );
+    }
     if (res.status === 429) {
       // Quota giornaliera esaurita: il server chiede l'upgrade del piano.
       const data429 = await res.json().catch(() => null);

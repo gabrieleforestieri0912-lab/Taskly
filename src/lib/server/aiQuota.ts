@@ -1,6 +1,5 @@
 import type { NextRequest } from "next/server";
 import { getAuthUser } from "./auth";
-import { getClientIp } from "./http";
 import { getProfile, updateProfileSubscription } from "./db";
 import { getPlan } from "@/lib/plans";
 
@@ -10,7 +9,7 @@ import { getPlan } from "@/lib/plans";
  * - Utenti autenticati: 5/giorno sullo Starter, illimitati sui piani a
  *   pagamento. Conteggio persistente in profiles.subscription.aiQuota
  *   { date: "YYYY-MM-DD", count } — nessuna migrazione DB richiesta.
- * - Ospiti: stesso limite per IP (contatore in memoria, best-effort).
+ * - Ospiti: nessun accesso (la route /api/ai/chat risponde 401 prima).
  * Fail-open: se il DB non risponde, la richiesta passa.
  */
 
@@ -30,31 +29,9 @@ function todayKey(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-// Ospiti: in-memory per IP con reset giornaliero.
-const guestMemory = new Map<string, { date: string; count: number }>();
-
-function checkGuest(ip: string, limit: number): QuotaResult {
-  const today = todayKey();
-  const entry = guestMemory.get(ip);
-  const count = entry && entry.date === today ? entry.count : 0;
-  if (count >= limit) {
-    return { allowed: false, remaining: 0 };
-  }
-  const next = count + 1;
-  guestMemory.set(ip, { date: today, count: next });
-  if (guestMemory.size > 10_000) {
-    for (const [k, v] of guestMemory) {
-      if (v.date !== today) guestMemory.delete(k);
-    }
-  }
-  return { allowed: true, remaining: limit - next };
-}
-
 export async function checkAiQuota(request: NextRequest): Promise<QuotaResult> {
   const user = getAuthUser(request);
-  if (!user) {
-    return checkGuest(getClientIp(request) || "unknown", FREE_LIMIT);
-  }
+  if (!user) return { allowed: false, remaining: 0 };
   try {
     const profile = await getProfile(user.id);
     const plan = getPlan((profile as any)?.subscription || {});

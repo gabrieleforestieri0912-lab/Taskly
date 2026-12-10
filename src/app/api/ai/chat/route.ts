@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseBody } from "@/lib/server/http";
 import { xkiroChat } from "@/lib/server/xkiro";
 import { checkAiQuota, quotaExceededMessage } from "@/lib/server/aiQuota";
+import { getAuthUser } from "@/lib/server/auth";
 
 const SYSTEM = `Sei Taskly AI, assistente di produttività. Rispondi in italiano, conciso e utile.
 Usa la sintassi markdown: **grassetto**, *corsivo*, \`codice\`, elenchi con - o 1.
@@ -68,6 +69,19 @@ export async function POST(request: NextRequest) {
   const text = String(message || "");
   if (!text.trim()) {
     return NextResponse.json({ message: "" }, { status: 400 });
+  }
+
+  // Solo utenti registrati: la quota ospite per IP era in memoria per
+  // istanza (su Vercel aggirabile) e i costi del provider AI ricadono su di noi.
+  if (!getAuthUser(request)) {
+    return NextResponse.json(
+      {
+        message: "",
+        error: "Accedi o registrati gratis per usare l'assistente AI.",
+        code: "AI_LOGIN_REQUIRED",
+      },
+      { status: 401 },
+    );
   }
 
   // Quota giornaliera (5/giorno Starter, illimitati piani a pagamento).
